@@ -1,0 +1,1 @@
+# roads: «طرق مصر: وصلنا لفين؟» (Egypt road network: achievements, problems, solutions). Documentary, narrator Schedar; Ibrahim + Hamada pop in (overlay). ep.js = doc-toolkit/common.js + cars.js + roads.js. Voices: incoming/roads-batch r1 (silences squeezed) + r2. Facts: CAPMAS 2024 (174.8k km; 5,260 deaths, 76,362 injured), Ministry of Transport (+6,000 km new, rank 118→18).
