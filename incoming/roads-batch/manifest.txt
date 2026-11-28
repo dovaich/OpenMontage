@@ -1,0 +1,5 @@
+r1 85.67s (24000 Hz) - Recording 1: multi-speaker, 4 blocks (Speaker 1 Schedar narrator / Speaker 2 Orus Ibrahim / Schedar / Orus) - «طرق مصر: وصلنا لفين؟» (Egypt's road network) - take 1
+r2 2.94s (24000 Hz) - Recording 2: single-speaker, Puck (Hamada) - «بابا... التوكتوك النووي مالوش رخصة.» - take 1
+Model: Gemini 3.8 Flash TTS. Voices set in Speaker settings; every block Style and Text set exactly from the brief (text lengths 485/44/504/65 and 35; texts confirmed in Get code), [long pause] tags left as written.
+Silence check (RMS, 50 ms windows): r1 has 26 gaps >= 0.5 s (longest 1.05 s), against 8 [long pause] tags + 3 speaker changes, so the tags seem to be rendered as pauses. Length (85.7 s for ~1000 characters) matches the full text, so no big chunk looks missing.
+NOTE: not checked by ear in this unattended run (no ffmpeg/whisper/python on the laptop). "long pause" read aloud or a wrong number could not be ruled out. Please listen before building.
