@@ -40,8 +40,8 @@ const crew = [0, 1, 2].map(i => makePerson(scene, { seed: 30 + i, coat: 0xff7a1a
 const fly = new THREE.Group(); fly.position.set(HWX, 0, -60); scene.add(fly);
 { mesh(box(70, 0.8, 14), P(0x9a9a92), 0, 7, 0, fly); mesh(new THREE.PlaneGeometry(70, 13), M(0xffffff, { map: asphaltT }), 0, 7.42, 0, fly).rotation.x = -Math.PI / 2; for (const s of [-1, 1]) mesh(box(70, 0.8, 0.3), P(0xc8c8c0), 0, 7.8, s * 6.8, fly); for (const x of [-30, -18, 18, 30]) mesh(box(2, 7, 3), P(0x8a8a82), x, 3.5, 0, fly);
   for (const s of [-1, 1]) { const ramp = mesh(box(8, 0.6, 40), P(0x9a9a92), s * 22, 3.5, 20 * -s, fly); ramp.rotation.x = s * 0.17; } }
-const flyCars = [0xd8231b, 0xf0f0f0, 0x2a6ad8, 0xd8a020].map((c, i) => ({ c: carMesh(c), off: i * 17 }));
-const hwCars = [0x2a6ad8, 0xf0f0f0, 0x3a3a3a, 0x8a2a2a, 0xd8a020, 0x3a8a4a, 0xf0f0f0, 0x6a6a70].map((c, i) => ({ c: i === 5 ? truckMesh(0x3a8a4a) : carMesh(c), x: [-6, -2, 2, 6][i % 4], z0: 60 - i * 22, v: 12 + (i % 3) * 4 }));
+const flyCars = [0xd8231b, 0xf0f0f0, 0x2a6ad8, 0xd8a020].map((c, i) => ({ c: carOfKind(i, c), off: i * 17 }));
+const hwCars = [0x2a6ad8, 0xf0f0f0, 0x3a3a3a, 0x8a2a2a, 0xd8a020, 0x3a8a4a, 0xf0f0f0, 0x6a6a70].map((c, i) => ({ c: i === 5 ? truckMesh(0x3a8a4a) : carOfKind(i + 2, c), x: [-6, -2, 2, 6][i % 4], z0: 60 - i * 22, v: 12 + (i % 3) * 4 }));
 const speeder = carMesh(0xd8231b); const bigTruck = truckMesh(0x8a6a2a);
 // solutions: radar camera, pedestrian bridge, ambulance point
 const radar = new THREE.Group(); scene.add(radar); mesh(cyl(0.12, 0.14, 6, 8), P(0x777777), 0, 3, 0, radar); mesh(box(1.6, 0.12, 0.12), P(0x777777), -0.7, 5.8, 0, radar); const camBox = mesh(box(0.6, 0.4, 0.8), P(0xf0f0f0), -1.4, 5.5, 0, radar); const flashL = mesh(box(0.2, 0.2, 0.05), new THREE.MeshBasicMaterial({ color: 0xffffff }), -1.4, 5.5, -0.42, radar);
