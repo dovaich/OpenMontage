@@ -1,0 +1,8 @@
+r1 102.10s (24000 Hz) - Recording 1: multi-speaker, 8 blocks (Speaker 1 Schedar narrator / Speaker 2 Orus Ibrahim; order S1,S2,S1,S1,S2,S1,S1,S2) - «الشقة اللي نورها مبيطفيش» narrator + Ibrahim - take 1
+r2 7.98s (24000 Hz) - Recording 2: multi-speaker, Speaker 1 Algieba (Abu Samir) / Speaker 2 Fenrir (Hooda) - take 1
+r3 9.02s (24000 Hz) - Recording 3: multi-speaker, Speaker 1 Kore (Om Hamada) / Speaker 2 Puck (Hamada) - take 1
+r4 8.27s (24000 Hz) - Recording 4: single-speaker, Enceladus (Uncle Sayed) - take 1
+Model: Gemini 3.8 Flash TTS. Voices set in Speaker settings; every block Style and Text set exactly from the brief (texts verified equal to the brief in the DOM; speaker order verified in Get code). [long pause] tags left as written.
+Note: the new AI Studio UI has no per-block speaker switch; two narrator blocks in a row were made by deleting alternate blocks (speakers stay attached to their blocks). Get code no longer shows the per-block styles, so styles were checked in the block buttons only.
+Silence check (RMS, 50 ms windows): r1 has 44 gaps >= 0.5 s (longest 1.6 s) against 6 [long pause] tags, so the tags seem rendered as pauses; 102 s for ~1090 characters of slow narration matches the full text.
+NOTE: not checked by ear in this unattended run (no ffmpeg/whisper/python on the laptop). "long pause" read aloud or a wrong number could not be ruled out. Please listen before building.
