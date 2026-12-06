@@ -47,18 +47,18 @@
     So two consecutive lines by the same character must be merged into one block, with a long pause written between them.
   - Two speakers per recording, so split scenes into runs of two speakers, plus a single-speaker run for the announcer.
 - Voices used for this route (standard Gemini voices; the style prefix asks for an Egyptian Cairene dialect):
-  - Hoda (young tuk-tuk driver): **Fenrir**
+  - Hooda «حودة» (young tuk-tuk driver, male — NOT «هدى»): **Fenrir**
   - Uncle Sayed (old doorman): **Enceladus**
   - Ibrahim: **Orus**
   - Announcer: **Algenib**
   - Om Hamada: **Kore**
   - Shehata (market fruit seller): **Charon**
   - Hamada: **Puck**
-- Splitting the runs: segment on silence and assign speakers by pitch. Hoda's lines sit around 250–410 Hz, while Sayed and Ibrahim sit around 85–140 Hz.
+- Splitting the runs: segment on silence and assign speakers by pitch. Hooda's lines sit around 250–410 Hz, while Sayed and Ibrahim sit around 85–140 Hz.
 
 ## Characters so far
 - Main: Om Hamada, Ibrahim (the inventor), Hamada (16, gamer).
-- Recurring: Abu Samir (upstairs neighbour, Wi-Fi owner), Hoda (tuk-tuk driver, owns the flying Tuk-Tuk 3000), Uncle Sayed (doorman), Shehata (market fruit seller).
+- Recurring: Abu Samir (upstairs neighbour, Wi-Fi owner), Hooda «حودة» (tuk-tuk driver, owns the flying Tuk-Tuk 3000), Uncle Sayed (doorman), Shehata (market fruit seller).
 - Running gags: the Jet Dishwasher 3000 tuk-tuk engine, the balcony as punishment, game-HUD overlays, and endings with an achievement or unlock screen.
 
 ## Dialogue text must follow the voice (standing rule since "The Market Run")
@@ -126,7 +126,7 @@ Rules for every episode from now on:
    - The core family only (Om Hamada, Ibrahim, Hamada).
    - A disaster ending.
    - The episode works on its own, without having seen any other.
-   - Side characters (Bestem, El-Alamy, Hoda...) appear briefly inside family episodes instead of carrying whole episodes.
+   - Side characters (Bestem, El-Alamy, Hooda...) appear briefly inside family episodes instead of carrying whole episodes.
 7. **Ideas in that vein:**
    - «مقوّي الواي فاي النووي ٢» (Abu Samir changes the password).
    - The water heater breaks in winter.
