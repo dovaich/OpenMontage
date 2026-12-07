@@ -1,0 +1,8 @@
+r1 135.32s (24000 Hz) - Recording 1: multi-speaker, 12 blocks (Speaker 1 Schedar narrator / Speaker 2 Orus Ibrahim; order S1,S2,S1,S2,S1,S2,S1,S1,S1,S1,S1,S2) - «الأربع دقايق... اللي كانوا عشرين سنة» narrator + Ibrahim - take 1
+r2 8.96s (24000 Hz) - Recording 2: multi-speaker, Speaker 1 Kore (Om Hamada) / Speaker 2 Puck (Hamada) - take 1
+r3 7.55s (24000 Hz) - Recording 3: multi-speaker, Speaker 1 Fenrir (Hooda) / Speaker 2 Algieba (Abu Samir) - take 1
+r4 11.28s (24000 Hz) - Recording 4: multi-speaker, Speaker 1 Iapetus (adult Hamada) / Speaker 2 Leda (little Ibrahim); order S1,S2,S1 - take 1
+Model: Gemini 3.8 Flash TTS. Voices chosen per speaker in the block speaker menu; every block Style and Text checked in the DOM against the brief (all equal). [long pause] tags left as written.
+Note: blocks still alternate speakers when added; the five narrator blocks in a row in r1 were made by adding extra blocks and deleting the Orus ones between them (speaker order verified on the block buttons).
+Silence check (RMS, 50 ms windows): r1 has 55 gaps >= 0.5 s (longest 1.5 s) against 5 [long pause] tags; 135 s fits slow narration of the full text.
+NOTE: not checked by ear in this unattended run (no ffmpeg/whisper/python on the laptop). "long pause" read aloud or a wrong number could not be ruled out. Please listen before building.
