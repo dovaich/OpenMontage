@@ -126,7 +126,7 @@ def shade_env(parts, Z, NRM, MID, POS, basis, lights, window=None, ambient=0.24,
             row = np.floor(vv / 0.075); off = (row % 2) * 0.11
             mortar = (np.abs(((u + off) / 0.22) % 1 - 0.5) > 0.46) | (np.abs((vv / 0.075) % 1 - 0.5) > 0.42)
             v = np.where(mortar, v * 0.55, v * (0.9 + 0.2 * ((np.sin(row * 12.9 + np.floor((u + off) / 0.22) * 78.2) * 43758.5) % 1)))
-        idx = np.clip(np.floor(v * (n - 0.01) + pm.BAYER[yy[m] % 4, xx[m] % 4] * 0.4), 0, n - 1).astype(int)
+        idx = np.clip(np.floor(v * (n - 0.01) + pm.BAYER[yy[m] % 4, xx[m] % 4] * pm.DITHER * 1.15), 0, n - 1).astype(int)
         img[m] = rp[idx]
     m = Kn == 'chalk'                              # chalkboard: dark slate with chalk lines of "text"
     if m.any():

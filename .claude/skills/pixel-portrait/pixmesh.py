@@ -116,6 +116,7 @@ def box(a, r):
         for dx in range(2 * r + 1): o += pa[dy:dy + a.shape[0], dx:dx + a.shape[1]]
     return o / (2 * r + 1) ** 2
 
+DITHER = 0.35          # ordered-dither strength; lower it for smoother motion in video (less shimmer)
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - 0.5
 
 def shade(ch, parts, Z, NRM, MID, POS, basis):
@@ -154,7 +155,7 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         if k in ('brow', 'lash'): v = v * 0.6
         yy, xx = np.nonzero(m)
         n = len(ramp_)
-        idx = np.clip(np.floor(v * (n - 0.01) + BAYER[yy % 4, xx % 4] * 0.35), 0, n - 1).astype(int)
+        idx = np.clip(np.floor(v * (n - 0.01) + BAYER[yy % 4, xx % 4] * DITHER), 0, n - 1).astype(int)
         img[m] = ramp_[idx]
         out |= m
     # trousers + belt below the waist (one-piece MPFB outfits read as shirt and jeans)
@@ -163,7 +164,7 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         if cm.any():
             yy0, xx0 = np.nonzero(cm); jr = R['jeans']
             v = (lam[cm] * ao[cm])
-            img[cm] = jr[np.clip(np.floor(v * (len(jr) - 0.01) + BAYER[yy0 % 4, xx0 % 4] * 0.35), 0, len(jr) - 1).astype(int)]
+            img[cm] = jr[np.clip(np.floor(v * (len(jr) - 0.01) + BAYER[yy0 % 4, xx0 % 4] * DITHER), 0, len(jr) - 1).astype(int)]
         belt = (K == 'cloth') & (np.abs(POS[..., 1] - ch['waist'] - 0.004) < 0.011) & (np.abs(POS[..., 0]) < 0.19)
         img[belt] = hexs('#2a1a14') * (0.6 + 0.6 * lam[belt][:, None])
     # eyes: white of eye with iris/pupil where the eye surface faces forward along the head
@@ -274,7 +275,8 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         zone = sk & ~lips & (Y < yb) & (Y > lm['chin'] - 0.02) & (nrm_y > -0.55) & (Zw > -0.03)
         yjaw = lm['chin'] + np.clip((lm['face_z'] - 0.02 - Zw) / 0.08, 0, 1) * (lm['mouth'] - 0.02 - lm['chin'])
         zone &= Y > yjaw - 0.006                                                          # stops at the jaw line: neck stays clean
-        rnd = (np.sin(xx * 12.9898 + yy * 78.233) * 43758.5453) % 1
+        q_ = np.floor(POS * 450)                                                          # hairs stick to the skin, not the screen
+        rnd = (np.sin(q_[..., 0] * 12.9898 + q_[..., 1] * 78.233 + q_[..., 2] * 37.719) * 43758.5453) % 1
         img[zone] = img[zone] * 0.66 + hexs(ch['beard']) * 0.34                          # beard shadow tone
         st = zone & (rnd < 0.38)                                                          # sparse darker hairs
         img[st] = img[st] * 0.78 + hexs(ch['beard']) * 0.22

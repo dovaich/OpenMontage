@@ -12,7 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '../../../.claude/skills/pixel-portrait'))
 import pixmesh as pm, pixenv as pe
 
-W, H, SCALE = 135, 240, 8
+W, H, SCALE = 270, 480, 4                 # finer pixel grid -> smoother motion
+pm.DITHER = 0.16                          # less dither shimmer when things move
 A0 = 1.0                                   # audio starts after the scene has assembled a little
 VOICE = os.path.join(HERE, 'voice.wav')
 # speaker turns in the voice file (from Gemini transcription + energy runs)
@@ -154,7 +155,7 @@ def render(args):
     return i
 
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--fps', type=int, default=12)
+    ap = argparse.ArgumentParser(); ap.add_argument('out'); ap.add_argument('--fps', type=int, default=24)
     ap.add_argument('--only', type=float, nargs='*', help='render stills at these times instead (debug)')
     A = ap.parse_args()
     if A.only:
