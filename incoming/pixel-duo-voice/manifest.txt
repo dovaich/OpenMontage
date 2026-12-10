@@ -1,0 +1,2 @@
+r1.wav 39.6 Mariam+Youssef cafe dialogue (8 blocks)
+Note: Leda (Speaker 1) + Achird (Speaker 2), Gemini 3.8 Flash TTS, 24 kHz mono 16-bit. The WAV header byte-rate field says 96000 (should be 48000), so naive header math gives 19.8 s; the real length is 39.6 s.
