@@ -29,3 +29,5 @@ Voice: Algenib. Style and Text as above.
 
 After recording: save as incoming/doctor-bmw-roadside-vo2/r1.wav (Fenrir), r2.wav (Sadachbia), r3.wav (Algenib). Write manifest.txt, one line per file: `r<n>.wav <duration s> <voice>`.
 Set queue/doctor-bmw-roadside-vo2.status to `recorded`, commit and push to ccr-3b18907e-5bki3m.
+
+(Re-queued: the watcher skipped this batch the first time.)
