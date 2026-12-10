@@ -1,0 +1,3 @@
+﻿r1.wav 40.18 Algieba roadside VO
+r1_alt.wav 38.43 Algieba roadside VO (alternate take, more pauses)
+# Gemini 3.8 Flash TTS, single speaker. Both takes shorter than the 45-60 s estimate (brisk pace); no gaps over 1 s. Not listened by ear (no audio check tools on laptop) - verify F30 / words in the build.
