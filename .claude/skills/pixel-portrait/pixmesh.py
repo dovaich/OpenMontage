@@ -81,7 +81,8 @@ def raster(parts, W, H, cam, look, fov):
         tri = I
         x0, x1, x2 = sx[tri[:, 0]], sx[tri[:, 1]], sx[tri[:, 2]]
         y0, y1, y2 = sy[tri[:, 0]], sy[tri[:, 1]], sy[tri[:, 2]]
-        keep = (np.maximum(np.maximum(x0, x1), x2) >= 0) & (np.minimum(np.minimum(x0, x1), x2) < W) & \
+        keep = (np.minimum(np.minimum(cz[tri[:, 0]], cz[tri[:, 1]]), cz[tri[:, 2]]) > 0.05) & \
+               (np.maximum(np.maximum(x0, x1), x2) >= 0) & (np.minimum(np.minimum(x0, x1), x2) < W) & \
                (np.maximum(np.maximum(y0, y1), y2) >= 0) & (np.minimum(np.minimum(y0, y1), y2) < H)
         for t in np.nonzero(keep)[0]:
             a, b_, c = tri[t]
@@ -122,8 +123,8 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
     kinds = np.array([kind(p[0]) or '' for p in parts] + [''])
     K = kinds[MID]; K[MID < 0] = ''
     right, up, fwd = basis
-    L = np.array([-0.55, 0.55, 0.62]); L /= np.linalg.norm(L)                 # warm key: front-left-top
-    rimL = np.array([0.8, 0.25, -0.55]); rimL /= np.linalg.norm(rimL)          # cool rim from back-right
+    L = np.array(ch.get('L', [-0.55, 0.55, 0.62]), float); L /= np.linalg.norm(L)        # warm key (default front-left-top)
+    rimL = np.array(ch.get('rimL', [0.8, 0.25, -0.55]), float); rimL /= np.linalg.norm(rimL)   # cool rim (default back-right)
     V0 = -fwd
     two = np.isin(K, ['hijab', 'cloth']) & ((NRM @ V0) < 0)     # cloth seen from inside / folded: light it two-sided
     NRM = np.where(two[..., None], -NRM, NRM)
@@ -175,10 +176,18 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         if np.ptp(np.nonzero(m)[1]) < 6:
             m = m | ((np.roll(m, 1, 1) | np.roll(m, -1, 1)) & (K == 'skin') & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | m))
         m = m | (np.roll(m, 1, 0) & (K == 'skin') & np.roll(np.roll(m, 1, 0), 1, 1) & np.roll(np.roll(m, 1, 0), -1, 1))   # one more row below
-        if ch.get('blink', 0) > 0.5:        # closed lid: skin from just above the eye, dark lash line at the bottom
-            img[m] = np.roll(img, 2, 0)[m] * 0.85
-            bot = m & ~np.roll(m, -1, 0); img[bot] = hexs('#140b0b')
-            e = e & ~m; K[m] = 'eye'; out |= m
+        bl = ch.get('blink', 0)
+        if bl > 0.3:     # eyelid comes down: skin colour taken from the lid just above the eye
+            ring = (np.roll(m, -1, 0) | np.roll(m, -2, 0)) & ~m & (K == 'skin')
+            lidc = img[ring].mean(0) if ring.any() else hexs('#a06040')
+            ys0 = np.nonzero(m)[0]
+            cut = ys0.max() + 1 if bl > 0.7 else (ys0.min() + ys0.max() + 1) / 2
+            cover = m & (yy < cut)
+            img[cover] = lidc * 0.9
+            lash = cover & ~np.roll(cover, -1, 0)                    # lash line along the lid edge
+            img[lash] = hexs('#1a1010')
+            img[m & ~cover] = hexs('#6e5f58')
+            out |= m; K[m] = 'eye'; e = e & ~m
             continue
         ys, xs_ = np.nonzero(m)
         ew, eh = xs_.max() - xs_.min() + 1, ys.max() - ys.min() + 1
@@ -220,6 +229,23 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         e = e & ~m; K[m] = 'eye'; out |= m
     inner = (K == 'skin') & ((NRM @ V) < -0.15)              # inside of the mouth when the jaw opens
     img[inner] = hexs('#2a0f12')
+    # open mouth, drawn the way a pixel artist does: a dark opening between the projected lip corners,
+    # upper teeth on its first row. The 3D jaw only moves the chin a little.
+    if ch.get('jaw_open', 0) > 0.015 and 'mouth_pts_posed' in ch:
+        (lx, ly), (rx, ry), (mx, my) = [ch['proj'](q) for q in ch['mouth_pts_posed']]
+        if lx > rx: lx, ly, rx, ry = rx, ry, lx, ly
+        hw = max((rx - lx) / 2, 1.0); xc = (lx + rx) / 2
+        h = min(ch['jaw_open'] / 0.1 * hw * 0.8, hw * 1.1)
+        for x in range(int(np.floor(lx + 0.5)), int(np.ceil(rx - 0.5)) + 1):
+            u = (x + 0.5 - xc) / hw
+            if abs(u) >= 1: continue
+            yl = ly + (ry - ly) * (x + 0.5 - lx) / max(rx - lx, 1e-6) + (my - (ly + ry) / 2) * (1 - u * u)
+            d = h * math.sqrt(1 - u * u)
+            if d < 0.5: continue
+            y0 = int(round(yl)); y1 = int(round(yl + d))
+            for y in range(y0, max(y1, y0 + 1)):
+                if 0 <= y < H and 0 <= x < W and K[y, x] == 'skin':
+                    img[y, x] = hexs('#cdbfb4') if (y == y0 and d >= 1.6 and abs(u) < 0.65) else hexs('#2a0f12') if y < y1 - 1 or d < 1.6 else hexs('#5a2226')
     # feminine face details: thinner softer brows, lip colour, blush
     if ch.get('female'):
         lm = ch['lm']; X, Y, Zw = POS[..., 0], POS[..., 1], POS[..., 2]
@@ -284,6 +310,9 @@ def prepare(key):
               face_z=body[(body[:, 1] > mouth - 0.1) & (body[:, 1] < mouth + 0.15), 2].max())
     ch['lm'] = lm
     if ch.get('waist_drop'): ch['waist'] = body[:, 1].max() - ch['waist_drop']
+    mz = body[(np.abs(body[:, 0]) < 0.006) & (np.abs(body[:, 1] - mouth) < 0.006), 2].max()
+    ch['mouth_pts'] = [np.array([-0.021, mouth + 0.002, mz - 0.016]), np.array([0.021, mouth + 0.002, mz - 0.016]),
+                       np.array([0.0, mouth + 0.001, mz])]
     ch['eye_fronts'] = []
     for sd in (-1, 1):
         ee = eye[eye[:, 0] * sd > 0]; c = ee.mean(0); c[2] = ee[:, 2].max(); ch['eye_fronts'].append((sd, c))
@@ -312,7 +341,7 @@ def prepare(key):
 
 def in_face_opening(c, lm, margin=0.0, metric=False):
     """the oval of the face a hijab leaves open: forehead line to just under the chin, cheek to cheek"""
-    top, bot = lm['eye'] + 0.048, lm['chin'] - 0.004
+    top, bot = lm['eye'] + 0.048, lm['chin'] + 0.006
     yc, ry, rx = (top + bot) / 2, (top - bot) / 2 + margin, 0.064 + margin
     q = np.abs(c[:, 0] / rx) ** 2.4 + np.abs((c[:, 1] - yc) / ry) ** 2.2
     if metric: return np.where(c[:, 2] > lm['face_z'] - 0.075, q, 9.0)
@@ -455,8 +484,10 @@ def frame(ch, W=120, H=150, blink=0.0, world=None, cam=None, target=None, fov=0.
         c, s_ = math.cos(yw), math.sin(yw)
         o = np.stack([v[:, 0] * c + v[:, 2] * s_, v[:, 1], -v[:, 0] * s_ + v[:, 2] * c], 1)
         return o if normals else o + np.array([tx, ty, tz])
-    parts = [(n, place(pose_points(P, lm, **pose)), place(pose_points(N, lm, normals=True, **pose), True), I, P) for n, P, N, I in ch['parts']]
-    ch = dict(ch); ch['blink'] = blink
+    pose3d = dict(pose); pose3d['jaw'] = pose.get('jaw', 0) * 0.45            # the drawn mouth does most of the opening
+    parts = [(n, place(pose_points(P, lm, **pose3d)), place(pose_points(N, lm, normals=True, **pose3d), True), I, P) for n, P, N, I in ch['parts']]
+    ch = dict(ch); ch['blink'] = blink; ch['jaw_open'] = pose.get('jaw', 0)
+    ch['mouth_pts_posed'] = [place(pose_points(q[None], lm, **{k: v for k, v in pose.items() if k != 'jaw'}))[0] for q in ch['mouth_pts']]
     ch['eye_fronts_posed'] = [(sd, place(pose_points(c[None], lm, **pose))[0]) for sd, c in ch['eye_fronts']]
     cam = ch['cam'] if cam is None else np.asarray(cam, float)
     target = ch['target'] if target is None else np.asarray(target, float)
