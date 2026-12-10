@@ -3,14 +3,15 @@ pixmesh.py - HD pixel-art portrait of the Youssef / Mariam 3D models, rendered b
 (no Blender, no engine, no image conversion). The mesh only gives real human anatomy; every pixel colour
 is decided here: per-material hand-picked ramps, posterized light bands, cool shadows, rim light, outline.
 
-usage: python3 pixmesh.py out.png
+usage (from the repo root):
+  python3 .claude/skills/pixel-portrait/pixmesh.py out.png                      # Mariam + Youssef presets
+  python3 .claude/skills/pixel-portrait/pixmesh.py out.png --glb man.glb --skin skin_tan --cloth denim --yaw 0.3 --beard "#2a1c16"
 """
-import json, struct, sys, math
+import json, struct, sys, math, os, argparse
 import numpy as np
 from PIL import Image
 
-HERE = __file__.rsplit('/', 1)[0] or '.'
-MODELS = HERE + '/../characters/youssef-mariam/'
+MODELS = os.environ.get('PIXMESH_MODELS', 'docs/briefs/characters/youssef-mariam/')
 
 def hexs(h): h = h.lstrip('#'); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], float)
 def ramp(*hs): return np.array([hexs(h) for h in hs])
@@ -139,7 +140,10 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         v = lam[m] * ao[m]
         if k == 'skin': v = v + spec[m] ** 24 * 0.25
         if k == 'hair': v = v * 0.85 + spec[m] ** 12 * 0.35
-        if k == 'hijab': v = v * 0.95 + spec[m] ** 6 * 0.08
+        if k == 'hijab':
+            Pm = POS[m]; t = np.clip((ch['lm']['neck'] - Pm[:, 1]) / 0.14, 0, 1)
+            fold = np.sin(np.arctan2(Pm[:, 0], Pm[:, 2] + 0.05) * 13 + Pm[:, 1] * 18)
+            v = v * (1 + 0.16 * fold * t) * 0.97 + spec[m] ** 6 * 0.08
         if k in ('brow', 'lash'): v = v * 0.6
         yy, xx = np.nonzero(m)
         n = len(ramp_)
@@ -148,14 +152,45 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         out |= m
     # eyes: white of eye with iris/pupil where the eye surface faces forward along the head
     e = K == 'eye'
-    if e.any():
-        hf = np.array([0, 0, 1.0])
-        face = NRM[e] @ hf
-        col = np.where(face[:, None] > 0.9, hexs('#0e0909'), np.where(face[:, None] > 0.6, hexs(ch['iris']), hexs('#cfc3b8') * (0.5 + 0.4 * lam[e][:, None])))
-        img[e] = col
-        above = np.roll(e, 1, 0); lidm = e & ~above                         # upper lid line = top row of the eye
-        img[lidm] = hexs('#120a0a')
-        img[e & ~lidm & np.roll(lidm, 1, 0)] = img[e & ~lidm & np.roll(lidm, 1, 0)] * 0.6   # lid shadow
+    yy, xx = np.mgrid[0:H, 0:W]
+    for side, front in ch['eye_fronts']:
+        m = e & ((POS[..., 0] < 0) if side < 0 else (POS[..., 0] >= 0))
+        if not m.any(): continue
+        # widen the opening by one pixel left/right so the eye reads at this size (pixel artists do the same)
+        m = m | ((np.roll(m, 1, 1) | np.roll(m, -1, 1)) & (K == 'skin') & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | m))
+        m = m | (np.roll(m, 1, 0) & (K == 'skin') & np.roll(np.roll(m, 1, 0), 1, 1) & np.roll(np.roll(m, 1, 0), -1, 1))   # one more row below
+        img[m] = np.where((lam[m] > 0.5)[:, None], hexs('#b9ada5'), hexs('#8c7f78'))
+        cx, cy = ch['proj'](front)
+        ic = int(cx)
+        col = m & (np.abs(xx - ic + 0.5) < 1.0)                                       # 2 px wide iris, full opening height
+        img[col] = hexs(ch['iris'])
+        ys_ = np.nonzero(col)[0]
+        if len(ys_): img[col & (yy == ys_.max())] = hexs(ch['iris']) * 1.5          # lit lower iris
+        img[col & (yy == (ys_.min() if len(ys_) else 0)) & (xx == ic)] = hexs('#0b0707')   # pupil under the lid
+        top = np.roll(m, -1, 0) & ~m                                                  # lid line sits just above the opening
+        img[top] = hexs('#140b0b'); out |= top
+        ys, xs_ = np.nonzero(m)
+        ox = xs_.min() if (side < 0) == (ch['yaw'] < 0) else xs_.max()           # outer corner (screen side away from the nose)
+        ox = xs_.min() if side < 0 else xs_.max()
+        oy = ys[xs_ == ox].min()
+        if 0 <= oy - 1 < H and 0 <= ox + side < W: img[oy - 1, ox + side] = hexs('#140b0b')   # lash flick
+        if len(ys_):
+            hl = col & (yy == ys_.min()) & (xx == ic - 1)
+            img[hl] = hexs('#efe6de')                                                 # catch light
+        e = e & ~m; K[m] = 'eye'; out |= m
+    # light stubble beard (world-space zones from face landmarks)
+    if ch.get('beard'):
+        lm = ch['lm']; X, Y, Zw = POS[..., 0], POS[..., 1], POS[..., 2]
+        sk = K == 'skin'
+        lips = (np.abs(X) < 0.026) & (np.abs(Y - lm['mouth']) < 0.0095) & (Zw > lm['face_z'] - 0.035)
+        zone = sk & (Y > lm['chin'] - 0.03) & (Zw > -0.02) & ~lips & (
+            (Y < lm['mouth'] + 0.013) |                                                   # chin, jaw, moustache
+            ((np.abs(X) > 0.048) & (Y < lm['eye'] - 0.04) & (Zw < lm['face_z'] - 0.035)))   # cheek line + sideburns
+        zone &= ~((Y < lm['chin'] + 0.005) & (Zw < lm['face_z'] - 0.09))                  # keep the neck clean
+        zone &= Y > lm['chin'] - 0.012
+        rnd = (np.sin(xx * 12.9898 + yy * 78.233) * 43758.5453) % 1
+        st = zone & (rnd < 0.82)
+        img[st] = img[st] * 0.45 + hexs(ch['beard']) * 0.55
     # rim light tint
     img = np.clip(img + rim[..., None] * hexs('#6fb6ff') * 0.45 * out[..., None], 0, 255)
     # selective outline: dark line on the silhouette + where depth jumps (jaw over neck, hair over forehead)
@@ -171,13 +206,45 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
     return img, a | edge
 
 CHARS = dict(
-    youssef=dict(file='youssef.glb', skin='skin_tan', cloth='denim', iris='#4a2c1c', yaw=0.32),
+    youssef=dict(file='youssef.glb', skin='skin_tan', cloth='denim', iris='#4a2c1c', yaw=0.32, beard='#2a1c16'),
     mariam=dict(file='mariam.glb', skin='skin_fair', cloth='cream', iris='#5a3a22', yaw=-0.32),
 )
 
 def portrait(key, W=120, H=150):
-    ch = CHARS[key]
-    parts = [p for p in load_glb(MODELS + ch['file']) if kind(p[0])]
+    ch = dict(CHARS[key]) if isinstance(key, str) else dict(key)
+    allparts = load_glb(ch['file'] if os.path.exists(ch['file']) else os.path.join(MODELS, ch['file']))
+    eye = [p[1] for p in allparts if 'high-poly' in p[0]][0]
+    teeth = [p[1] for p in allparts if 'teeth' in p[0]][0]
+    body = [p[1] for p in allparts if p[0] == 'body'][0]
+    mouth = teeth[:, 1].mean() - 0.007
+    lm = dict(eye=eye[:, 1].mean(), mouth=mouth, chin=mouth - 0.058, neck=mouth - 0.09,
+              face_z=body[(body[:, 1] > mouth - 0.1) & (body[:, 1] < mouth + 0.15), 2].max())
+    ch['lm'] = lm
+    ch['eye_fronts'] = []
+    for sd in (-1, 1):
+        ee = eye[eye[:, 0] * sd > 0]; c = ee.mean(0); c[2] = ee[:, 2].max(); ch['eye_fronts'].append((sd, c))
+    parts = []
+    for name, P, N, I in allparts:
+        if not kind(name): continue
+        if kind(name) == 'hijab':   # let the scarf fall wider over the shoulders and chest instead of a narrow bib
+            P = P.copy(); t = np.clip((lm['neck'] - P[:, 1]) / 0.14, 0, 1) ** 1.2
+            P[:, 0] *= 1 + 1.25 * t; P[:, 2] = P[:, 2] * (1 + 0.45 * t) + 0.012 * t; P[:, 1] -= 0.05 * t
+            hi = P[:, 1] > lm['eye'] + 0.03                      # lower, flatter crown instead of a helmet dome
+            P[hi, 1] = lm['eye'] + 0.03 + (P[hi, 1] - lm['eye'] - 0.03) * 0.88
+            bk = (P[:, 2] < -0.04) & (P[:, 1] > lm['neck'])       # flatten the bump at the back of the head
+            P[bk, 2] = -0.04 + (P[bk, 2] + 0.04) * 0.75
+            sd_ = (np.abs(P[:, 0]) > 0.05) & (P[:, 1] > lm['chin']) & (P[:, 1] < lm['eye'] + 0.03)
+            P[sd_, 0] *= 0.96                                     # hug the temples/cheeks
+            fn = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])
+            N2 = np.zeros_like(P)
+            for k in range(3): np.add.at(N2, I[:, k], fn)
+            N2 /= np.linalg.norm(N2, axis=1, keepdims=True) + 1e-12
+            if (N2 * N).sum() < 0: N2 = -N2
+            N = N2
+        if kind(name) == 'skin' and any(kind(q[0]) == 'hijab' for q in allparts):   # skull under the scarf is never seen
+            cov = (P[I][:, :, 1].min(1) > lm['eye'] + 0.035) | ((P[I][:, :, 2].max(1) < 0.04) & (P[I][:, :, 1].min(1) > lm['chin']))
+            I = I[~cov]
+        parts.append((name, P, N, I))
     allP = np.concatenate([p[1] for p in parts if kind(p[0]) in ('skin', 'hijab', 'hair')])
     top = allP[:, 1].max()
     head = allP[allP[:, 1] > top - 0.25]
@@ -185,16 +252,30 @@ def portrait(key, W=120, H=150):
     target = np.array([cxz[0], top - 0.2, cxz[1]])
     d = 1.6
     cam = target + np.array([math.sin(ch['yaw']) * d, 0.02, math.cos(ch['yaw']) * d])
-    Z, NRM, MID, POS, basis = raster(parts, W, H, cam, target, fov=0.29)
+    fov = 0.29
+    Z, NRM, MID, POS, basis = raster(parts, W, H, cam, target, fov=fov)
+    def proj(pt, f=1 / math.tan(fov / 2)):
+        rel = pt - cam; r_, u_, fw = basis
+        return ((rel @ r_) / (rel @ fw) * f * 0.5 + 0.5 * W / H) * H, (0.5 - (rel @ u_) / (rel @ fw) * f * 0.5) * H
+    ch['proj'] = proj
     return shade(ch, parts, Z, NRM, MID, POS, basis)
 
 if __name__ == '__main__':
-    outp = sys.argv[1] if len(sys.argv) > 1 else 'pixmesh.png'
+    ap = argparse.ArgumentParser(description='HD pixel-art portrait from a MakeHuman/MPFB .glb')
+    ap.add_argument('out'); ap.add_argument('--glb', action='append', help='model file (repeat for several side by side)')
+    ap.add_argument('--skin', default='skin_tan', choices=[k for k in R if k.startswith('skin')])
+    ap.add_argument('--cloth', default='denim', choices=['denim', 'cream', 'navy', 'mauve'])
+    ap.add_argument('--iris', default='#4a2c1c'); ap.add_argument('--beard', default=None)
+    ap.add_argument('--yaw', type=float, default=0.3); ap.add_argument('--w', type=int, default=120); ap.add_argument('--h', type=int, default=150)
+    ap.add_argument('--scale', type=int, default=4)
+    A = ap.parse_args()
+    chars = [dict(file=g, skin=A.skin, cloth=A.cloth, iris=A.iris, yaw=A.yaw, beard=A.beard) for g in A.glb] if A.glb else ['mariam', 'youssef']
+    outp = A.out
     tiles = []
-    for k in ('mariam', 'youssef'):
-        img, a = portrait(k)
+    for k in chars:
+        img, a = portrait(k, A.w, A.h)
         bg = np.zeros_like(img) + hexs('#0b0a10')
         tiles.append(np.where(a[..., None], img, bg))
     im = np.concatenate(tiles, 1).astype(np.uint8)
-    Image.fromarray(im).resize((im.shape[1] * 4, im.shape[0] * 4), Image.NEAREST).save(outp)
+    Image.fromarray(im).resize((im.shape[1] * max(A.scale, 1), im.shape[0] * max(A.scale, 1)), Image.NEAREST).save(outp) if A.scale else None
     print('saved', outp)
