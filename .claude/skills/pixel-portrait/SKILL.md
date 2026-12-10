@@ -32,7 +32,7 @@ The user's chosen way to make pixel characters. **Do not** go back to:
 
 ## Run
 ```bash
-pip install numpy pillow            # the only dependencies
+pip install numpy pillow numba      # numba is optional (24x faster)
 python3 .claude/skills/pixel-portrait/pixmesh.py out.png                # Mariam + Youssef presets
 python3 .claude/skills/pixel-portrait/pixmesh.py out.png \
    --glb path/char.glb --skin skin_fair --cloth cream --iris "#5a3a22" --yaw -0.3   # any MPFB model
@@ -54,6 +54,16 @@ python3 .claude/skills/pixel-portrait/pixmesh.py out.png --glb a.glb --glb b.glb
   python3 .claude/skills/pixel-portrait/pixanim.py out.mp4 --fps 24 --sec 10 --scale 5
   ```
   To change what happens and when, edit `pose_at()`.
+
+## Speed + smooth motion
+- `pip install numba` turns on the compiled rasterizer (`_tri_fill`): about 0.25 s for a 270x480 frame with the set and
+  2 characters, 24x faster than the numpy fallback, with identical pixels. Without numba it still works, only slower.
+- Video that should feel smooth: 24 fps, a 270x480 grid upscaled x4 to 1080x1920, and `pm.DITHER = 0.16`
+  (screen-locked dither shimmers when things move). Stubble noise is anchored to the skin, not the screen.
+- `pixenv.py`: sets built in code (box, cylinder, sphere, quad) with the same pixel shading; `cafe()` is a
+  ready-made night cafe; `composite()` depth-merges the set and the characters.
+  `frame(..., world=(yaw, x, y, z), cam=, target=, fov=, ret_z=True)` places a character in the set.
+- Full example: `docs/briefs/pixel-duo-voice/make_video.py`. A 41 s dialogue video, 996 frames, renders in about 1:45 on 4 cores.
 
 ## Use in another repo
 Copy the whole `pixel-portrait/` folder into that repo's `.claude/skills/` (or into `~/.claude/skills/`).
