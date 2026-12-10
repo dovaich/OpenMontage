@@ -44,6 +44,17 @@ python3 .claude/skills/pixel-portrait/pixmesh.py out.png --glb a.glb --glb b.glb
 - To make a new character: build it with MPFB once and export a `.glb`
   (see `docs/briefs/characters/youssef-mariam/` in the OpenMontage repo for the build and export scripts).
 
+## Animation / video (fast path)
+- `prepare(key)` loads a character once (about 0.04 s). `frame(ch, W, H, blink, head_yaw, head_pitch, jaw, breath)`
+  renders one posed frame in about 0.6 s. The head turns on the neck with a smooth blend into the shoulders, and the
+  blink and posed eyes are handled for you.
+- `pixanim.py` renders a 10 s, 24 fps two-character idle video on all CPU cores. It opens with the pixels flying in
+  and assembling the characters, then breathing, blinks, look-at and a nod. Measured: about 2 minutes on 4 cores.
+  ```bash
+  python3 .claude/skills/pixel-portrait/pixanim.py out.mp4 --fps 24 --sec 10 --scale 5
+  ```
+  To change what happens and when, edit `pose_at()`.
+
 ## Use in another repo
 Copy the whole `pixel-portrait/` folder into that repo's `.claude/skills/` (or into `~/.claude/skills/`).
 It is self-contained (`SKILL.md` and `pixmesh.py`). Bring the `.glb` models along, and point to them

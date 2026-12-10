@@ -71,7 +71,8 @@ def raster(parts, W, H, cam, look, fov):
     right = np.cross(fwd, [0, 1, 0]); right /= np.linalg.norm(right); up = np.cross(right, fwd)
     f = 1 / math.tan(fov / 2)
     Z = np.full((H, W), np.inf); NRM = np.zeros((H, W, 3)); MID = np.full((H, W), -1); POS = np.zeros((H, W, 3))
-    for mi, (name, P, N, I) in enumerate(parts):
+    for mi, part in enumerate(parts):
+        name, P, N, I = part[:4]; Pr = part[4] if len(part) > 4 else P
         rel = P - cam
         cx, cy, cz = rel @ right, rel @ up, rel @ fwd
         sx = (cx / cz * f * 0.5 + 0.5 * W / H) * H; sy = (0.5 - cy / cz * f * 0.5) * H
@@ -102,7 +103,7 @@ def raster(parts, W, H, cam, look, fov):
             n = w0[..., None] * N[a] + w1[..., None] * N[b_] + w2[..., None] * N[c]
             NRM[ya:yb + 1, xa:xb + 1][win] = n[win]
             MID[ya:yb + 1, xa:xb + 1][win] = mi
-            POS[ya:yb + 1, xa:xb + 1][win] = (w0[..., None] * P[a] + w1[..., None] * P[b_] + w2[..., None] * P[c])[win]
+            POS[ya:yb + 1, xa:xb + 1][win] = (w0[..., None] * Pr[a] + w1[..., None] * Pr[b_] + w2[..., None] * Pr[c])[win]
     NRM /= np.linalg.norm(NRM, axis=-1, keepdims=True) + 1e-9
     return Z, NRM, MID, POS, (right, up, fwd)
 
@@ -153,12 +154,17 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
     # eyes: white of eye with iris/pupil where the eye surface faces forward along the head
     e = K == 'eye'
     yy, xx = np.mgrid[0:H, 0:W]
-    for side, front in ch['eye_fronts']:
+    for side, front in ch.get('eye_fronts_posed', ch['eye_fronts']):
         m = e & ((POS[..., 0] < 0) if side < 0 else (POS[..., 0] >= 0))
         if not m.any(): continue
         # widen the opening by one pixel left/right so the eye reads at this size (pixel artists do the same)
         m = m | ((np.roll(m, 1, 1) | np.roll(m, -1, 1)) & (K == 'skin') & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | m))
         m = m | (np.roll(m, 1, 0) & (K == 'skin') & np.roll(np.roll(m, 1, 0), 1, 1) & np.roll(np.roll(m, 1, 0), -1, 1))   # one more row below
+        if ch.get('blink', 0) > 0.5:        # closed lid: skin from just above the eye, dark lash line at the bottom
+            img[m] = np.roll(img, 2, 0)[m] * 0.85
+            bot = m & ~np.roll(m, -1, 0); img[bot] = hexs('#140b0b')
+            e = e & ~m; K[m] = 'eye'; out |= m
+            continue
         img[m] = np.where((lam[m] > 0.5)[:, None], hexs('#b9ada5'), hexs('#8c7f78'))
         cx, cy = ch['proj'](front)
         ic = int(cx)
@@ -178,6 +184,8 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
             hl = col & (yy == ys_.min()) & (xx == ic - 1)
             img[hl] = hexs('#efe6de')                                                 # catch light
         e = e & ~m; K[m] = 'eye'; out |= m
+    inner = (K == 'skin') & ((NRM @ V) < -0.15)              # inside of the mouth when the jaw opens
+    img[inner] = hexs('#2a0f12')
     # light stubble beard (world-space zones from face landmarks)
     if ch.get('beard'):
         lm = ch['lm']; X, Y, Zw = POS[..., 0], POS[..., 1], POS[..., 2]
@@ -210,7 +218,8 @@ CHARS = dict(
     mariam=dict(file='mariam.glb', skin='skin_fair', cloth='cream', iris='#5a3a22', yaw=-0.32),
 )
 
-def portrait(key, W=120, H=150):
+def prepare(key):
+    """load a character once: landmarks, scarf reshaping, culling. Reuse the result for every frame."""
     ch = dict(CHARS[key]) if isinstance(key, str) else dict(key)
     allparts = load_glb(ch['file'] if os.path.exists(ch['file']) else os.path.join(MODELS, ch['file']))
     eye = [p[1] for p in allparts if 'high-poly' in p[0]][0]
@@ -245,13 +254,45 @@ def portrait(key, W=120, H=150):
             cov = (P[I][:, :, 1].min(1) > lm['eye'] + 0.035) | ((P[I][:, :, 2].max(1) < 0.04) & (P[I][:, :, 1].min(1) > lm['chin']))
             I = I[~cov]
         parts.append((name, P, N, I))
+    ch['parts'] = parts
     allP = np.concatenate([p[1] for p in parts if kind(p[0]) in ('skin', 'hijab', 'hair')])
     top = allP[:, 1].max()
     head = allP[allP[:, 1] > top - 0.25]
     cxz = head[:, [0, 2]].mean(0)
     target = np.array([cxz[0], top - 0.2, cxz[1]])
     d = 1.6
-    cam = target + np.array([math.sin(ch['yaw']) * d, 0.02, math.cos(ch['yaw']) * d])
+    ch['cam'] = target + np.array([math.sin(ch['yaw']) * d, 0.02, math.cos(ch['yaw']) * d]); ch['target'] = target
+    return ch
+
+def _rot(v, piv, ay, ax):
+    """rotate points v about piv by per-point yaw ay (around Y) then pitch ax (around X)"""
+    q = v - piv
+    cy, sy = np.cos(ay), np.sin(ay)
+    x, z = q[:, 0] * cy + q[:, 2] * sy, -q[:, 0] * sy + q[:, 2] * cy
+    cx, sx = np.cos(ax), np.sin(ax)
+    y, z = q[:, 1] * cx - z * sx, q[:, 1] * sx + z * cx
+    return np.stack([x, y, z], 1) + piv
+
+def pose_points(P, lm, head_yaw=0.0, head_pitch=0.0, jaw=0.0, breath=0.0, normals=False):
+    P = P.copy(); y0 = P[:, 1].copy(); z0 = P[:, 2].copy()
+    if jaw:     # lower jaw / lips open around a hinge below the ears
+        wj = np.clip((lm['mouth'] + 0.002 - y0) / 0.012, 0, 1) * np.clip(z0 / 0.05, 0, 1) * (y0 > lm['neck'] + 0.01)
+        P = _rot(P, np.array([0, lm['mouth'] + 0.012, -0.01]), 0 * wj, jaw * wj) if not normals else _rot(P, np.zeros(3), 0 * wj, jaw * wj)
+    if head_yaw or head_pitch:   # head turns on the neck, blending smoothly into the shoulders
+        w = np.clip((y0 - lm['neck'] + 0.03) / 0.08, 0, 1); w = w * w * (3 - 2 * w)
+        piv = np.zeros(3) if normals else np.array([0, lm['neck'], -0.02])
+        P = _rot(P, piv, head_yaw * w, head_pitch * w)
+    if breath and not normals:
+        P[:, 1] += breath * 0.006 * np.clip((lm['neck'] - y0) / 0.12, 0, 1)
+    return P
+
+def frame(ch, W=120, H=150, blink=0.0, **pose):
+    """render one frame of a prepared character. pose: head_yaw, head_pitch, jaw, breath (radians / 0..1)"""
+    lm = ch['lm']
+    parts = [(n, pose_points(P, lm, **pose), pose_points(N, lm, normals=True, **pose), I, P) for n, P, N, I in ch['parts']]
+    ch = dict(ch); ch['blink'] = blink
+    ch['eye_fronts_posed'] = [(sd, pose_points(c[None], lm, **pose)[0]) for sd, c in ch['eye_fronts']]
+    cam, target = ch['cam'], ch['target']
     fov = 0.29
     Z, NRM, MID, POS, basis = raster(parts, W, H, cam, target, fov=fov)
     def proj(pt, f=1 / math.tan(fov / 2)):
@@ -259,6 +300,9 @@ def portrait(key, W=120, H=150):
         return ((rel @ r_) / (rel @ fw) * f * 0.5 + 0.5 * W / H) * H, (0.5 - (rel @ u_) / (rel @ fw) * f * 0.5) * H
     ch['proj'] = proj
     return shade(ch, parts, Z, NRM, MID, POS, basis)
+
+def portrait(key, W=120, H=150):
+    return frame(prepare(key), W, H)
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description='HD pixel-art portrait from a MakeHuman/MPFB .glb')
