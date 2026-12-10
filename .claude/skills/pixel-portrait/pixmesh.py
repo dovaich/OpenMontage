@@ -22,6 +22,8 @@ R = dict(
     skin_fair=ramp('#3a2128', '#5e3636', '#83504a', '#a3685c', '#bd8170', '#d29a86', '#e2b19c', '#edc5b2', '#f6dacb'),
     hair=ramp('#08060a', '#120d10', '#1c1417', '#281c1e', '#382826', '#4c3830', '#62483a'),
     brow=ramp('#0c0809', '#1a1112', '#2a1c1a'),
+    jeans=ramp('#090e1a', '#101a2e', '#182640', '#213352', '#2b4166', '#38517a', '#48648f'),
+    sky=ramp('#0d1626', '#1a2a44', '#284062', '#365680', '#476c9c', '#5c84b4', '#7a9fca', '#9dbcdc', '#c2d6ea'),
     denim=ramp('#0a0f1e', '#131c36', '#1d2a4e', '#283a68', '#344b80', '#435e98', '#5674ae', '#7290c6'),
     cream=ramp('#2a2228', '#4a3e40', '#6c5e58', '#8e7e72', '#ad9c8a', '#c6b4a0', '#d9c9b4', '#e8dcc8', '#f4ecdc'),
     mauve=ramp('#1a0b15', '#2f1424', '#462034', '#5d2d44', '#743c54', '#8a4c64', '#a05f75', '#b67688', '#ca90a0'),
@@ -122,6 +124,9 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
     right, up, fwd = basis
     L = np.array([-0.55, 0.55, 0.62]); L /= np.linalg.norm(L)                 # warm key: front-left-top
     rimL = np.array([0.8, 0.25, -0.55]); rimL /= np.linalg.norm(rimL)          # cool rim from back-right
+    V0 = -fwd
+    two = np.isin(K, ['hijab', 'cloth']) & ((NRM @ V0) < 0)     # cloth seen from inside / folded: light it two-sided
+    NRM = np.where(two[..., None], -NRM, NRM)
     ndl = (NRM @ L)
     lam = np.clip(ndl * 0.62 + 0.38, 0, 1) ** 1.25                             # wrapped lambert
     V = -fwd
@@ -151,6 +156,15 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         idx = np.clip(np.floor(v * (n - 0.01) + BAYER[yy % 4, xx % 4] * 0.35), 0, n - 1).astype(int)
         img[m] = ramp_[idx]
         out |= m
+    # trousers + belt below the waist (one-piece MPFB outfits read as shirt and jeans)
+    if ch.get('waist') is not None:
+        cm = (K == 'cloth') & (POS[..., 1] < ch['waist']) & ~((np.abs(POS[..., 0]) > 0.19) & (POS[..., 1] > ch['waist'] - 0.3))
+        if cm.any():
+            yy0, xx0 = np.nonzero(cm); jr = R['jeans']
+            v = (lam[cm] * ao[cm])
+            img[cm] = jr[np.clip(np.floor(v * (len(jr) - 0.01) + BAYER[yy0 % 4, xx0 % 4] * 0.35), 0, len(jr) - 1).astype(int)]
+        belt = (K == 'cloth') & (np.abs(POS[..., 1] - ch['waist'] - 0.004) < 0.011) & (np.abs(POS[..., 0]) < 0.19)
+        img[belt] = hexs('#2a1a14') * (0.6 + 0.6 * lam[belt][:, None])
     # eyes: white of eye with iris/pupil where the eye surface faces forward along the head
     e = K == 'eye'
     yy, xx = np.mgrid[0:H, 0:W]
@@ -158,47 +172,86 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
         m = e & ((POS[..., 0] < 0) if side < 0 else (POS[..., 0] >= 0))
         if not m.any(): continue
         # widen the opening by one pixel left/right so the eye reads at this size (pixel artists do the same)
-        m = m | ((np.roll(m, 1, 1) | np.roll(m, -1, 1)) & (K == 'skin') & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | m))
+        if np.ptp(np.nonzero(m)[1]) < 6:
+            m = m | ((np.roll(m, 1, 1) | np.roll(m, -1, 1)) & (K == 'skin') & (np.roll(m, 1, 0) | np.roll(m, -1, 0) | m))
         m = m | (np.roll(m, 1, 0) & (K == 'skin') & np.roll(np.roll(m, 1, 0), 1, 1) & np.roll(np.roll(m, 1, 0), -1, 1))   # one more row below
         if ch.get('blink', 0) > 0.5:        # closed lid: skin from just above the eye, dark lash line at the bottom
             img[m] = np.roll(img, 2, 0)[m] * 0.85
             bot = m & ~np.roll(m, -1, 0); img[bot] = hexs('#140b0b')
             e = e & ~m; K[m] = 'eye'; out |= m
             continue
-        img[m] = np.where((lam[m] > 0.5)[:, None], hexs('#b9ada5'), hexs('#8c7f78'))
+        ys, xs_ = np.nonzero(m)
+        ew, eh = xs_.max() - xs_.min() + 1, ys.max() - ys.min() + 1
         cx, cy = ch['proj'](front)
-        ic = int(cx)
-        col = m & (np.abs(xx - ic + 0.5) < 1.0)                                       # 2 px wide iris, full opening height
-        img[col] = hexs(ch['iris'])
-        ys_ = np.nonzero(col)[0]
-        if len(ys_): img[col & (yy == ys_.max())] = hexs(ch['iris']) * 1.5          # lit lower iris
-        img[col & (yy == (ys_.min() if len(ys_) else 0)) & (xx == ic)] = hexs('#0b0707')   # pupil under the lid
+        cy = min(max(cy, ys.min() + 0.5), ys.max() + 0.5)
+        white_l, white_d = hexs('#c9bdb4'), hexs('#8f827b')
+        img[m] = np.where((lam[m] > 0.5)[:, None], white_l, white_d)
+        topm = m & ~np.roll(m, 1, 0)
+        img[topm] = white_d * 0.85                                                    # upper lid casts a shadow on the eye
+        iris = hexs(ch['iris'])
+        if ew <= 7:     # small eye: a 2 px iris, the way pixel artists draw far/medium faces
+            ic = int(cx)
+            col = m & (np.abs(xx - ic + 0.5) < 1.0)
+            img[col] = iris
+            ys_ = np.nonzero(col)[0]
+            if len(ys_):
+                img[col & (yy == ys_.max())] = iris * 1.5
+                img[col & (yy == ys_.min()) & (xx == ic)] = hexs('#0b0707')
+                img[col & (yy == ys_.min()) & (xx == ic - 1)] = hexs('#efe6de')
+        else:           # close-up: round iris partly under the upper lid, pupil, ring, catch light
+            ri = max(1.6, 0.23 * ew)
+            icy = ys.min() + 0.42 * eh + 0.3
+            dd = np.sqrt((xx + 0.5 - cx) ** 2 + (yy + 0.5 - icy) ** 2)
+            ir = m & (dd < ri)
+            img[ir] = iris * (0.75 + 0.6 * np.clip((yy[ir] + 0.5 - icy) / ri, 0, 1))[:, None]   # lighter at the bottom
+            img[ir & (dd > ri - 1)] = iris * 0.55                                     # limbal ring
+            img[m & (dd < ri * 0.42)] = hexs('#0b0707')                               # pupil
+            img[ir & topm] = iris * 0.5                                               # lid shadow on the iris
+            hlx, hly = int(cx - ri * 0.4), int(icy - ri * 0.35)
+            if 0 <= hly < H and 0 <= hlx < W and m[hly, hlx]: img[hly, hlx] = hexs('#f3ece6')
         top = np.roll(m, -1, 0) & ~m                                                  # lid line sits just above the opening
         img[top] = hexs('#140b0b'); out |= top
-        ys, xs_ = np.nonzero(m)
-        ox = xs_.min() if (side < 0) == (ch['yaw'] < 0) else xs_.max()           # outer corner (screen side away from the nose)
-        ox = xs_.min() if side < 0 else xs_.max()
+        ox = xs_.min() if side < 0 else xs_.max()                                     # outer corner
         oy = ys[xs_ == ox].min()
         if 0 <= oy - 1 < H and 0 <= ox + side < W: img[oy - 1, ox + side] = hexs('#140b0b')   # lash flick
-        if len(ys_):
-            hl = col & (yy == ys_.min()) & (xx == ic - 1)
-            img[hl] = hexs('#efe6de')                                                 # catch light
+        if ch.get('female') and ew > 7:                                               # thicker lash line on the outer half
+            outer = top & ((xx - cx) * side > 0)
+            img[np.roll(outer, -1, 0) & ~m] = hexs('#140b0b')
         e = e & ~m; K[m] = 'eye'; out |= m
     inner = (K == 'skin') & ((NRM @ V) < -0.15)              # inside of the mouth when the jaw opens
     img[inner] = hexs('#2a0f12')
+    # feminine face details: thinner softer brows, lip colour, blush
+    if ch.get('female'):
+        lm = ch['lm']; X, Y, Zw = POS[..., 0], POS[..., 1], POS[..., 2]
+        br = K == 'brow'
+        bottom = br & ~np.roll(br, -1, 0)                            # drop the lowest row -> thinner brow
+        img[bottom] = np.roll(img, 2, 0)[bottom]
+        thin = br & ~bottom
+        img[thin] = img[thin] * 0.2 + hexs(ch['brow']) * 0.8
+        sk = K == 'skin'
+        lipz = sk & ((X / 0.023) ** 2 + ((Y - lm['mouth'] - 0.001) / 0.0125) ** 2 < 1) & (Zw > lm['face_z'] - 0.04)
+        img[lipz] = img[lipz] * 0.55 + hexs(ch['lips']) * 0.45 * (0.6 + 0.6 * lam[lipz][:, None])
+        for sd in (-1, 1):
+            bl = sk & (((X - sd * 0.038) / 0.02) ** 2 + ((Y - lm['mouth'] - 0.03) / 0.014) ** 2 < 1) & (Zw > lm['face_z'] - 0.07)
+            img[bl] = img[bl] * 0.85 + hexs(ch['blush']) * 0.15
     # light stubble beard (world-space zones from face landmarks)
     if ch.get('beard'):
         lm = ch['lm']; X, Y, Zw = POS[..., 0], POS[..., 1], POS[..., 2]
         sk = K == 'skin'
-        lips = (np.abs(X) < 0.026) & (np.abs(Y - lm['mouth']) < 0.0095) & (Zw > lm['face_z'] - 0.035)
-        zone = sk & (Y > lm['chin'] - 0.03) & (Zw > -0.02) & ~lips & (
-            (Y < lm['mouth'] + 0.013) |                                                   # chin, jaw, moustache
-            ((np.abs(X) > 0.048) & (Y < lm['eye'] - 0.04) & (Zw < lm['face_z'] - 0.035)))   # cheek line + sideburns
-        zone &= ~((Y < lm['chin'] + 0.005) & (Zw < lm['face_z'] - 0.09))                  # keep the neck clean
-        zone &= Y > lm['chin'] - 0.012
+        ax_ = np.abs(X)
+        lips = ((X / 0.024) ** 2 + ((Y - lm['mouth'] - 0.001) / 0.011) ** 2 < 1) & (Zw > lm['face_z'] - 0.04)
+        # upper edge of the beard: from the mouth corner up to the sideburn, then the sideburn to the ear
+        yb = lm['mouth'] + 0.013 + np.clip((ax_ - 0.03) / 0.035, 0, 1) * 0.022             # cheek line, low and soft
+        burn = (ax_ > 0.058) & (Zw < lm['face_z'] - 0.08)                                   # narrow sideburn by the ear
+        yb = np.where(burn, lm['eye'] - 0.012, yb)
+        nrm_y = NRM[..., 1]
+        zone = sk & ~lips & (Y < yb) & (Y > lm['chin'] - 0.02) & (nrm_y > -0.55) & (Zw > -0.03)
+        yjaw = lm['chin'] + np.clip((lm['face_z'] - 0.02 - Zw) / 0.08, 0, 1) * (lm['mouth'] - 0.02 - lm['chin'])
+        zone &= Y > yjaw - 0.006                                                          # stops at the jaw line: neck stays clean
         rnd = (np.sin(xx * 12.9898 + yy * 78.233) * 43758.5453) % 1
-        st = zone & (rnd < 0.82)
-        img[st] = img[st] * 0.45 + hexs(ch['beard']) * 0.55
+        img[zone] = img[zone] * 0.66 + hexs(ch['beard']) * 0.34                          # beard shadow tone
+        st = zone & (rnd < 0.38)                                                          # sparse darker hairs
+        img[st] = img[st] * 0.78 + hexs(ch['beard']) * 0.22
     # rim light tint
     img = np.clip(img + rim[..., None] * hexs('#6fb6ff') * 0.45 * out[..., None], 0, 255)
     # selective outline: dark line on the silhouette + where depth jumps (jaw over neck, hair over forehead)
@@ -214,8 +267,9 @@ def shade(ch, parts, Z, NRM, MID, POS, basis):
     return img, a | edge
 
 CHARS = dict(
-    youssef=dict(file='youssef.glb', skin='skin_tan', cloth='denim', iris='#4a2c1c', yaw=0.32, beard='#2a1c16'),
-    mariam=dict(file='mariam.glb', skin='skin_fair', cloth='cream', iris='#5a3a22', yaw=-0.32),
+    youssef=dict(file='youssef.glb', skin='skin_tan', cloth='sky', waist_drop=0.78, iris='#4a2c1c', yaw=0.32, beard='#2a1c16'),
+    mariam=dict(file='mariam.glb', skin='skin_fair', cloth='cream', iris='#3e2416', yaw=-0.32, female=True,
+                lips='#c06f72', blush='#e8908c', brow='#5e3c30'),
 )
 
 def prepare(key):
@@ -225,36 +279,28 @@ def prepare(key):
     eye = [p[1] for p in allparts if 'high-poly' in p[0]][0]
     teeth = [p[1] for p in allparts if 'teeth' in p[0]][0]
     body = [p[1] for p in allparts if p[0] == 'body'][0]
-    mouth = teeth[:, 1].mean() - 0.007
+    mouth = teeth[:, 1].mean() - 0.003                       # lip line (measured on the midline profile)
     lm = dict(eye=eye[:, 1].mean(), mouth=mouth, chin=mouth - 0.058, neck=mouth - 0.09,
               face_z=body[(body[:, 1] > mouth - 0.1) & (body[:, 1] < mouth + 0.15), 2].max())
     ch['lm'] = lm
+    if ch.get('waist_drop'): ch['waist'] = body[:, 1].max() - ch['waist_drop']
     ch['eye_fronts'] = []
     for sd in (-1, 1):
         ee = eye[eye[:, 0] * sd > 0]; c = ee.mean(0); c[2] = ee[:, 2].max(); ch['eye_fronts'].append((sd, c))
     parts = []
+    has_hijab = any(kind(q[0]) == 'hijab' for q in allparts)
+    if has_hijab:
+        src = [q for q in allparts if q[0] == 'body' or kind(q[0]) == 'cloth']
+        parts.append(build_hijab(src, lm))
     for name, P, N, I in allparts:
         if not kind(name): continue
-        if kind(name) == 'hijab':   # let the scarf fall wider over the shoulders and chest instead of a narrow bib
-            P = P.copy(); t = np.clip((lm['neck'] - P[:, 1]) / 0.14, 0, 1) ** 1.2
-            P[:, 0] *= 1 + 1.25 * t; P[:, 2] = P[:, 2] * (1 + 0.45 * t) + 0.012 * t; P[:, 1] -= 0.05 * t
-            hi = P[:, 1] > lm['eye'] + 0.03                      # lower, flatter crown instead of a helmet dome
-            P[hi, 1] = lm['eye'] + 0.03 + (P[hi, 1] - lm['eye'] - 0.03) * 0.88
-            bk = (P[:, 2] < -0.04) & (P[:, 1] > lm['neck'])       # flatten the bump at the back of the head
-            P[bk, 2] = -0.04 + (P[bk, 2] + 0.04) * 0.75
-            sd_ = (np.abs(P[:, 0]) > 0.05) & (P[:, 1] > lm['chin']) & (P[:, 1] < lm['eye'] + 0.03)
-            P[sd_, 0] *= 0.96                                     # hug the temples/cheeks
-            fn = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]])
-            N2 = np.zeros_like(P)
-            for k in range(3): np.add.at(N2, I[:, k], fn)
-            N2 /= np.linalg.norm(N2, axis=1, keepdims=True) + 1e-12
-            if (N2 * N).sum() < 0: N2 = -N2
-            N = N2
-        if kind(name) == 'skin' and any(kind(q[0]) == 'hijab' for q in allparts):   # skull under the scarf is never seen
-            cov = (P[I][:, :, 1].min(1) > lm['eye'] + 0.035) | ((P[I][:, :, 2].max(1) < 0.04) & (P[I][:, :, 1].min(1) > lm['chin']))
+        if kind(name) == 'hijab': continue                  # the exported scarf is replaced by one tailored in code
+        if kind(name) == 'skin' and has_hijab:               # skull, ears and neck under the scarf are never seen
+            c = P[I].mean(1)
+            cov = (c[:, 1] > hijab_hem(c, lm) - 0.01) & ~in_face_opening(c, lm, margin=0.006)
             I = I[~cov]
         parts.append((name, P, N, I))
-    ch['parts'] = parts
+    ch['parts'] = [arms_down(pt, parts) for pt in parts]
     allP = np.concatenate([p[1] for p in parts if kind(p[0]) in ('skin', 'hijab', 'hair')])
     top = allP[:, 1].max()
     head = allP[allP[:, 1] > top - 0.25]
@@ -263,6 +309,120 @@ def prepare(key):
     d = 1.6
     ch['cam'] = target + np.array([math.sin(ch['yaw']) * d, 0.02, math.cos(ch['yaw']) * d]); ch['target'] = target
     return ch
+
+def in_face_opening(c, lm, margin=0.0, metric=False):
+    """the oval of the face a hijab leaves open: forehead line to just under the chin, cheek to cheek"""
+    top, bot = lm['eye'] + 0.048, lm['chin'] - 0.004
+    yc, ry, rx = (top + bot) / 2, (top - bot) / 2 + margin, 0.064 + margin
+    q = np.abs(c[:, 0] / rx) ** 2.4 + np.abs((c[:, 1] - yc) / ry) ** 2.2
+    if metric: return np.where(c[:, 2] > lm['face_z'] - 0.075, q, 9.0)
+    return (q < 1) & (c[:, 2] > lm['face_z'] - 0.075)
+
+def hijab_hem(c, lm):
+    """height of the scarf's lower edge around the body: lowest on the chest, up over the shoulders, low at the back"""
+    th = np.arctan2(c[:, 0], c[:, 2] + 0.01)
+    return lm['neck'] - 0.115 - 0.05 * np.cos(th) ** 2 * (np.cos(th) > 0) - 0.03 * np.cos(th) ** 2 * (np.cos(th) < 0) \
+        + 0.06 * np.clip((np.abs(c[:, 0]) - 0.1) / 0.1, 0, 1) + 0.006 * np.sin(th * 7)
+
+def weld(P, N, I, eps=1e-5):
+    key = np.round(P / eps).astype(np.int64)
+    _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    return P[first], N[first], inv.reshape(-1)[I]
+
+def _blur_wrap(r, k):
+    """box blur on a (theta, phi) grid: phi wraps around, theta clamps"""
+    for _ in range(k):
+        r = (np.roll(r, 1, 1) + np.roll(r, -1, 1) + r) / 3
+        r = (np.vstack([r[:1], r[:-1]]) + np.vstack([r[1:], r[-1:]]) + r) / 3
+    return r
+
+def build_hijab(src, lm, nt=96, nphi=192):
+    """a scarf tailored around this head and these shoulders, built in code.
+    The model's skin + top surface is sampled radially from a point inside the head (a spherical height map),
+    holes are filled, the map is smoothed like fabric, pushed out by the cloth thickness, then the face oval
+    and everything under the hem are cut away. No holes, no ears or collar seams showing through."""
+    C = np.array([0.0, lm['eye'] - 0.025, -0.012])
+    pts = np.concatenate([P for _, P, _, _ in src])
+    pts = pts[(pts[:, 1] > hijab_hem(pts, lm) - 0.03) & (np.abs(pts[:, 0]) < 0.3)]
+    v = pts - C; r = np.linalg.norm(v, axis=1)
+    th = np.arccos(np.clip(v[:, 1] / r, -1, 1)); ph = np.arctan2(v[:, 0], v[:, 2])
+    TH_MAX = 2.75
+    it = np.clip((th / TH_MAX * nt).astype(int), 0, nt - 1); ip = ((ph + np.pi) / (2 * np.pi) * nphi).astype(int) % nphi
+    R_ = np.zeros((nt, nphi)); np.maximum.at(R_, (it, ip), r)
+    filled = R_ > 0
+    for _ in range(40):                                  # fill empty cells from their neighbours
+        if filled.all(): break
+        acc = np.zeros_like(R_); cnt = np.zeros_like(R_)
+        for dt, dp in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sh = np.roll(np.roll(R_, dt, 0), dp, 1); sf = np.roll(np.roll(filled, dt, 0), dp, 1)
+            if dt == 1: sh[0] = 0; sf[0] = False
+            if dt == -1: sh[-1] = 0; sf[-1] = False
+            acc += sh * sf; cnt += sf
+        new = ~filled & (cnt > 0); R_[new] = acc[new] / cnt[new]; filled |= new
+    Rs = np.maximum(R_, _blur_wrap(R_, 2))               # never cut into the body, smooth outward bumps
+    Rs = _blur_wrap(Rs, 3)
+    thc = (np.arange(nt) + 0.5) / nt * TH_MAX; phc = (np.arange(nphi) + 0.5) / nphi * 2 * np.pi - np.pi
+    T, PH = np.meshgrid(thc, phc, indexing='ij')
+    D = np.stack([np.sin(T) * np.sin(PH), np.cos(T), np.sin(T) * np.cos(PH)], -1)
+    Pin = C + D * Rs[..., None]                          # body surface (smoothed)
+    head = np.clip((Pin[..., 1] - lm['chin']) / 0.04, 0, 1)
+    off = 0.010 + 0.016 * (1 - head)
+    off = off + 0.014 * np.clip((-0.03 - Pin[..., 2]) / 0.06, 0, 1) * np.clip((Pin[..., 1] - lm['eye'] + 0.01) / 0.05, 0, 1)
+    qf = in_face_opening(Pin.reshape(-1, 3), lm, metric=True).reshape(nt, nphi)
+    edge = np.clip((qf - 1.0) / 0.5, 0, 1); edge = edge * edge * (3 - 2 * edge)
+    off = off * (0.15 + 0.85 * edge)                    # the cloth lies flat on the skin along the face opening
+    Rf = Rs + off
+    # from the jaw down the cloth falls in a straight line to the shoulders instead of hugging the neck
+    Q = C + D * Rf[..., None]
+    Rbody = Rs.copy()
+    nk = (Q[..., 1] < lm['chin'] + 0.012) & (Q[..., 1] > lm['neck'] - 0.12) & (qf > 1.6)
+    rad = np.linalg.norm(Q[..., [0, 2]] - np.array([0, -0.015]), axis=-1)
+    want = 0.08 + np.clip((lm['chin'] + 0.012 - Q[..., 1]) / 0.1, 0, 1) * 0.07
+    k = np.where(nk, np.maximum(want / np.maximum(rad, 1e-6), 1), 1)
+    Q[..., 0] = Q[..., 0] * k; Q[..., 2] = (Q[..., 2] + 0.015) * k - 0.015
+    # re-smooth the cone into the shell so the chin-to-shoulder fall has no ridge
+    Rf2 = np.linalg.norm(Q - C, axis=-1)
+    Rf2 = np.where(qf < 1.5, Rf, np.maximum(_blur_wrap(Rf2, 3), Rbody + 0.008))
+    Q = C + D * Rf2[..., None]
+    # cut: face oval (test on the body surface point) and the hem
+    cut = in_face_opening(Pin.reshape(-1, 3), lm).reshape(nt, nphi) | (Q[..., 1] < hijab_hem(Q.reshape(-1, 3), lm).reshape(nt, nphi))
+    cut |= np.abs(Q[..., 0]) > 0.27
+    # triangles from the grid
+    idx = np.arange(nt * nphi).reshape(nt, nphi)
+    a_ = idx[:-1]; b_ = np.roll(idx, -1, 1)[:-1]; c_ = idx[1:]; d_ = np.roll(idx, -1, 1)[1:]
+    ok = ~(cut[:-1] | np.roll(cut, -1, 1)[:-1] | cut[1:] | np.roll(cut, -1, 1)[1:])
+    I = np.concatenate([np.stack([a_[ok], c_[ok], b_[ok]], 1), np.stack([b_[ok], c_[ok], d_[ok]], 1)])
+    Qf = Q.reshape(-1, 3)
+    fn = np.cross(Qf[I[:, 1]] - Qf[I[:, 0]], Qf[I[:, 2]] - Qf[I[:, 0]])
+    N = np.zeros_like(Qf)
+    for j in range(3): np.add.at(N, I[:, j], fn)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    out_dir = (Qf - C) / (np.linalg.norm(Qf - C, axis=1, keepdims=True) + 1e-12)
+    N = np.where(((N * out_dir).sum(1) < 0)[:, None], -N, N)   # every normal points outwards, also across folds
+    return ('hijab', Qf, N, I)
+
+def arms_down(part, parts, angle=0.72):
+    """MPFB exports stand in an A-pose (arms ~48 deg out). Swing each arm down to hang by the body."""
+    name, P, N, I = part
+    body = np.concatenate([q[1] for q in parts if kind(q[0]) in ('skin', 'cloth')])
+    top = body[:, 1].max()
+    P = P.copy(); N = N.copy()
+    for sd in (-1, 1):
+        # shoulder joint ~ where the arm leaves the torso; arm axis from there towards the hand
+        hand = body[np.argmax(body[:, 0] * sd)]
+        sh = np.array([sd * 0.15, top - 0.32, -0.02])
+        d = hand[:2] - sh[:2]; L = np.linalg.norm(d); d /= L
+        q = P[:, :2] - sh[:2]
+        t = q @ d; perp = np.abs(q @ np.array([-d[1], d[0]]))
+        w = np.clip((t - 0.02) / 0.09, 0, 1) * (perp < 0.08 + 0.05 * np.clip(t / L, 0, 1)) * (P[:, 0] * sd > 0.1)
+        w = w * w * (3 - 2 * w)
+        a = -sd * angle * w
+        c, s_ = np.cos(a), np.sin(a)
+        x, y = q[:, 0] * c - q[:, 1] * s_, q[:, 0] * s_ + q[:, 1] * c
+        P[:, 0] = np.where(w > 0, x + sh[0], P[:, 0]); P[:, 1] = np.where(w > 0, y + sh[1], P[:, 1])
+        nx, ny = N[:, 0] * c - N[:, 1] * s_, N[:, 0] * s_ + N[:, 1] * c
+        N[:, 0] = np.where(w > 0, nx, N[:, 0]); N[:, 1] = np.where(w > 0, ny, N[:, 1])
+    return (name, P, N, I)
 
 def _rot(v, piv, ay, ax):
     """rotate points v about piv by per-point yaw ay (around Y) then pitch ax (around X)"""
@@ -286,20 +446,31 @@ def pose_points(P, lm, head_yaw=0.0, head_pitch=0.0, jaw=0.0, breath=0.0, normal
         P[:, 1] += breath * 0.006 * np.clip((lm['neck'] - y0) / 0.12, 0, 1)
     return P
 
-def frame(ch, W=120, H=150, blink=0.0, **pose):
+def frame(ch, W=120, H=150, blink=0.0, world=None, cam=None, target=None, fov=0.29, ret_z=False, **pose):
     """render one frame of a prepared character. pose: head_yaw, head_pitch, jaw, breath (radians / 0..1)"""
     lm = ch['lm']
-    parts = [(n, pose_points(P, lm, **pose), pose_points(N, lm, normals=True, **pose), I, P) for n, P, N, I in ch['parts']]
+    def place(v, normals=False):     # world placement: (yaw, x, y, z)
+        if world is None: return v
+        yw, tx, ty, tz = world
+        c, s_ = math.cos(yw), math.sin(yw)
+        o = np.stack([v[:, 0] * c + v[:, 2] * s_, v[:, 1], -v[:, 0] * s_ + v[:, 2] * c], 1)
+        return o if normals else o + np.array([tx, ty, tz])
+    parts = [(n, place(pose_points(P, lm, **pose)), place(pose_points(N, lm, normals=True, **pose), True), I, P) for n, P, N, I in ch['parts']]
     ch = dict(ch); ch['blink'] = blink
-    ch['eye_fronts_posed'] = [(sd, pose_points(c[None], lm, **pose)[0]) for sd, c in ch['eye_fronts']]
-    cam, target = ch['cam'], ch['target']
-    fov = 0.29
+    ch['eye_fronts_posed'] = [(sd, place(pose_points(c[None], lm, **pose))[0]) for sd, c in ch['eye_fronts']]
+    cam = ch['cam'] if cam is None else np.asarray(cam, float)
+    target = ch['target'] if target is None else np.asarray(target, float)
     Z, NRM, MID, POS, basis = raster(parts, W, H, cam, target, fov=fov)
     def proj(pt, f=1 / math.tan(fov / 2)):
         rel = pt - cam; r_, u_, fw = basis
         return ((rel @ r_) / (rel @ fw) * f * 0.5 + 0.5 * W / H) * H, (0.5 - (rel @ u_) / (rel @ fw) * f * 0.5) * H
     ch['proj'] = proj
-    return shade(ch, parts, Z, NRM, MID, POS, basis)
+    img, a = shade(ch, parts, Z, NRM, MID, POS, basis)
+    if not ret_z: return img, a
+    Zo = Z.copy()
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):          # outline pixels take the depth of what they outline
+        Zo = np.minimum(Zo, np.roll(np.roll(Z, dy, 0), dx, 1))
+    return img, a, np.where(a, Zo, np.inf)
 
 def portrait(key, W=120, H=150):
     return frame(prepare(key), W, H)
