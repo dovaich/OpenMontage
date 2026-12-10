@@ -1,0 +1,3 @@
+r1.wav 10.8 recording 1: phone call (Fenrir customer + Algieba service center)
+r2.wav 37.9 recording 2: ER announcer (Algenib)
+r3.wav 23.2 recording 3: the car herself (Gacrux)
