@@ -53,18 +53,21 @@ def scene(p, ch, yaw=0.0, mouth=0.0):
     s = 0.94 if fem else 1.0                                                          # smaller, softer head for her
     q = ph / s
     skull = sd_ellipsoid(q, (0, 0.055, -0.012), (0.078, 0.09, 0.088))
-    jaw_w = 0.06 if fem else 0.066
-    jaw = sd_ellipsoid(q, (0, -0.022, 0.02), (jaw_w, 0.06 if fem else 0.062, 0.066))
-    chin = sd_sphere(q, (0, -0.078 - mouth * 0.006, 0.05), 0.02 if fem else 0.024)
+    jaw_w = 0.064 if fem else 0.072
+    jaw = sd_ellipsoid(q, (0, -0.02, 0.018), (jaw_w, 0.056 if fem else 0.06, 0.068))
+    if not fem:   # squarer jaw angle
+        for sx in (-1, 1): skull = smin(skull, sd_sphere(q, (sx * 0.05, -0.05, 0.012), 0.022), 0.02)
+    chin = sd_sphere(q, (0, -0.072 - mouth * 0.006, 0.05), 0.019 if fem else 0.024)
     head = smin(skull, jaw, 0.035); head = smin(head, chin, 0.03)
     for sx in (-1, 1):
         head = smin(head, sd_sphere(q, (sx * 0.045, 0.002, 0.047), 0.024), 0.02)                       # cheekbones
+        head = smin(head, sd_sphere(q, (sx * 0.04, -0.024, 0.048), 0.02 if fem else 0.021), 0.025)    # cheek fullness
         head = smax(head, -sd_sphere(q, (sx * 0.03, 0.022, 0.094), 0.02), 0.012)                      # eye sockets
         head = smin(head, sd_ellipsoid(q, (sx * 0.074, 0.008, -0.004), (0.011, 0.028, 0.019)), 0.006)  # ears
     head = smin(head, sd_capsule(q, (-0.042, 0.043, 0.068 if fem else 0.07), (0.042, 0.043, 0.068 if fem else 0.07), 0.008 if fem else 0.013), 0.018)  # brow ridge
     # nose
-    nose = sd_capsule(q, (0, 0.03, 0.079), (0, -0.012, 0.096 if fem else 0.099), 0.0078 if fem else 0.011)
-    nose = smin(nose, sd_sphere(q, (0, -0.016, 0.094 if fem else 0.097), 0.012 if fem else 0.016), 0.01)
+    nose = sd_capsule(q, (0, 0.026, 0.08), (0, -0.01, 0.094 if fem else 0.097), 0.0072 if fem else 0.0095)
+    nose = smin(nose, sd_sphere(q, (0, -0.014, 0.092 if fem else 0.095), 0.011 if fem else 0.014), 0.01)
     for sx in (-1, 1): nose = smin(nose, sd_sphere(q, (sx * 0.014, -0.02, 0.086), 0.01), 0.008)
     head = smin(head, nose, 0.012)
     # lips + mouth line
@@ -75,7 +78,7 @@ def scene(p, ch, yaw=0.0, mouth=0.0):
     head *= s
     eyes = np.minimum(sd_sphere(q, (-0.03, 0.022, 0.071), 0.0145), sd_sphere(q, (0.03, 0.022, 0.071), 0.0145)) * s
     # neck + shoulders (body space, no yaw)
-    neck = sd_capsule(p, (0, -0.06, -0.012), (0, -0.16, -0.008), 0.048 if fem else 0.056)
+    neck = sd_capsule(p, (0, -0.06, -0.016), (0, -0.16, -0.01), 0.046 if fem else 0.051)
     torso = sd_ellipsoid(p, (0, -0.3, -0.01), (0.2 if fem else 0.225, 0.15, 0.11))
     trap = sd_capsule(p, (-0.12, -0.168, -0.025), (0.12, -0.168, -0.025), 0.04 if fem else 0.05)
     body = smin(torso, trap, 0.07)
@@ -85,8 +88,9 @@ def scene(p, ch, yaw=0.0, mouth=0.0):
         hl = 0.086 - 0.075 * np.clip((0.04 - q[:, 2]) / 0.1, 0, 1)                       # hairline: high at the forehead, lower at back
         side = np.abs(q[:, 0]) > 0.06
         hl = np.where(side & (q[:, 2] > -0.03), np.maximum(hl, 0.035), hl)               # above the ears
-        hair = sd_ellipsoid(q, (0, 0.055, -0.014), (0.083, 0.09, 0.094))
-        hair = smin(hair, sd_ellipsoid(q, (0.015, 0.118, 0.03), (0.06, 0.026, 0.055)), 0.03)   # small quiff on top
+        hair = sd_ellipsoid(q, (0, 0.055, -0.014), (0.084, 0.091, 0.095))
+        hair = smin(hair, sd_ellipsoid(q, (0.01, 0.112, 0.028), (0.066, 0.034, 0.06)), 0.03)   # volume on top
+        hair = smin(hair, sd_ellipsoid(q, (0.022, 0.104, 0.062), (0.04, 0.022, 0.03)), 0.02)   # front swoop to the side
         hair = smax(hair, hl - q[:, 1], 0.008) * s
         comp['hair'] = hair
     if ch['hijab']:
@@ -142,10 +146,11 @@ def bump_height(m, P, Ph, ch):
         low = np.clip((-0.04 - P[:, 1]) / 0.2, 0, 1)
         return (np.sin(ang * 7 + fbm(P * 10) * 3) * 1.0 * low + np.sin(ang * 3 + P[:, 1] * 30) * 0.4 * low) * 0.0035
     if m == 'hair':
-        q = Ph * np.array([90, 22, 90])            # strands run front -> back
-        return (fbm(q, 2) * 0.7 + vnoise(Ph * np.array([160, 40, 160])) * 0.3) * 0.004
+        ang = np.arctan2(Ph[:, 0] - 0.03, Ph[:, 2])            # clumps swept back and to one side
+        cl = np.abs(np.sin(ang * 11 + Ph[:, 1] * 25 + fbm(Ph * 30, 2) * 2.5))
+        return (cl * 0.8 + fbm(Ph * np.array([120, 40, 120]), 2) * 0.3) * 0.006
     if m == 'body':
-        return (np.sin(P[:, 0] * 40 + fbm(P * 8) * 4) * 0.5 * np.clip((-0.2 - P[:, 1]) / 0.1, 0, 1) + fbm(P * np.array([10, 6, 10])) * 0.5) * 0.004
+        return (np.sin(P[:, 0] * 40 + fbm(P * 8) * 4) * 0.5 * np.clip((-0.2 - P[:, 1]) / 0.1, 0, 1) + fbm(P * np.array([10, 6, 10])) * 0.2) * 0.004
     if m in ('head', 'neck'):
         return fbm(P * 220, 2) * 0.0004            # skin pores (tiny)
     return np.zeros(len(P))
@@ -257,15 +262,21 @@ def details(r, ch, blink=0.0, yaw=0.0):
     for sx in (-1, 1):
         dx, dy = q[..., 0] - sx * 0.03, q[..., 1] - 0.022
         inside = face | (mat == 'eyes')
-        eyeopen = (np.abs(dx) < 0.0138 * (1 - 0.35 * (np.abs(dy) / 0.006) ** 2)) & (np.abs(dy) < (0.0062 if not fem else 0.0068) * (1 - blink)) & (q[..., 2] > 0.06) & inside
+        eh = (0.0066 if not fem else 0.0074) * (1 - blink)
+        eyeopen = (np.abs(dx) < 0.0148 * (1 - 0.4 * (np.abs(dy) / max(eh, 1e-4)) ** 2)) & (dy < eh * (1 - (dx / 0.015) ** 2) + 0.0005) & (dy > -eh * 0.85 * (1 - (dx / 0.015) ** 2)) & (q[..., 2] > 0.06) & inside
         img[eyeopen] = hex2('#e9e2da')
-        iris = eyeopen & (dx ** 2 + dy ** 2 < 0.0062 ** 2)
-        img[iris] = hex2(ch['eye']) * 1.15
+        img[eyeopen & (dy > eh * 0.35)] = hex2('#b9aaa2')                       # lid shadow on the white
+        iris = eyeopen & (dx ** 2 + dy ** 2 < 0.0066 ** 2)
+        img[iris] = hex2(ch['eye']) * 1.35
+        img[iris & (dy > 0.0015)] = hex2(ch['eye']) * 0.75                    # upper iris in lid shadow
+        img[iris & (dx ** 2 + dy ** 2 > 0.0054 ** 2)] = hex2(ch['eye']) * 0.6  # limbal ring
         pup = eyeopen & (dx ** 2 + dy ** 2 < 0.0026 ** 2)
         img[pup] = hex2('#0d0a0a')
         hl = eyeopen & (np.abs(dx + 0.003) < 0.0025) & (np.abs(dy - 0.003) < 0.0025)
         img[hl] = hex2('#ffffff')
-        lid = (np.abs(dx) < 0.0145) & (np.abs(dy - (0.0072 if not fem else 0.0078) * (1 - blink) - (dx * sx) * 0.08) < 0.0019) & (q[..., 2] > 0.06) & inside
+        lid = (np.abs(dx) < 0.0155) & (np.abs(dy - eh * (1 - (dx / 0.016) ** 2) - 0.0012) < 0.0016) & (q[..., 2] > 0.06) & inside
+        crease = (np.abs(dx) < 0.013) & (np.abs(dy - eh * (1 - (dx / 0.016) ** 2) - 0.0068) < 0.0011) & (q[..., 2] > 0.06) & face
+        img[crease] = img[crease] * 0.72
         img[lid] = hex2('#1c1210') if not fem else hex2('#140c0c')
         if fem:   # lashes flick at the outer corner
             fl = (np.abs(dx - sx * 0.016) < 0.003) & (np.abs(dy - 0.008) < 0.003) & inside & (q[..., 2] > 0.06)
@@ -274,8 +285,11 @@ def details(r, ch, blink=0.0, yaw=0.0):
         bcol = hex2(ch['hair'] or '#3a2419') if not fem else hex2('#3a2419')
         bt = 0.004 if fem else 0.0055
         by = 0.043 + (0.003 if fem else 0) - 0.006 * np.clip(np.abs(dx) / 0.02, 0, 1) * (1 if fem else 0.4)
-        brow = face & (np.abs(dx + sx * 0.002) < 0.019) & (np.abs(q[..., 1] - by - 0.002 * (dx * sx < 0)) < bt) & (q[..., 2] > 0.055)
-        img[brow] = bcol
+        tap = 1 - 0.65 * np.clip((dx * sx + 0.004) / 0.02, 0, 1)            # thick at the inner end, thin at the tail
+        brow = face & (np.abs(dx + sx * 0.002) < 0.019) & (np.abs(q[..., 1] - by) < bt * tap) & (q[..., 2] > 0.055)
+        img[brow] = img[brow] * 0.25 + bcol * 0.75
+        bh = brow & (((np.arange(W)[None, :] * 2 + np.arange(H)[:, None]) % 3) == 0)
+        img[bh] = bcol * 0.6
     # lips colour
     lips = face & (np.abs(q[..., 0]) < 0.018) & (q[..., 1] < -0.039) & (q[..., 1] > -0.063) & (q[..., 2] > 0.078)
     lv = r['img'][lips].mean(-1, keepdims=True) / 255 if lips.any() else 0
