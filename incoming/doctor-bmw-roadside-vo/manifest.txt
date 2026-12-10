@@ -1,3 +1,4 @@
-﻿r1.wav 40.18 Algieba roadside VO
-r1_alt.wav 38.43 Algieba roadside VO (alternate take, more pauses)
-# Gemini 3.8 Flash TTS, single speaker. Both takes shorter than the 45-60 s estimate (brisk pace); no gaps over 1 s. Not listened by ear (no audio check tools on laptop) - verify F30 / words in the build.
+﻿r1.wav 41.77 Algieba roadside VO
+# Gemini 3.8 Flash TTS, single speaker, current brief text (with the 'belt damaged the crank oil seal' line). Re-recorded after the brief changed mid-run.
+# 41.8 s at the brisk pace in the style (target 50-60 s). Longest pause 0.8 s. A second take came out at 26 s (truncated) and was discarded.
+# Not checked by ear (no audio tools on the laptop): please check F30 / every word in the build.
