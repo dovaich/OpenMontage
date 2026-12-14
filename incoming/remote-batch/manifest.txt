@@ -1,0 +1,5 @@
+r1.wav 46.3 recording 1: narrator (Schedar) + Ibrahim (Orus), blocks 1-6 with 3 [long pause] gaps
+r2.wav 16.8 recording 2: Om Hamada (Kore) + Hamada (Puck), blocks 1-5
+r3.wav 10.9 recording 3: Abu Samir (Algieba) + English announcer (Algenib), blocks 1-2
+Model: Gemini 3.8 Flash TTS, AI Studio multi-speaker, texts unedited.
+Check: there was no Python/ffmpeg on the laptop to transcribe, so only lengths and silences were checked (Blender Python): r1 has long gaps at ~18.5 s, ~27.5 s (2.9 s) and ~37.6 s, matching the three [long pause] tags.
