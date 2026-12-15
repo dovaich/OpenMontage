@@ -1,0 +1,8 @@
+r1 141.56s (24000 Hz) - Recording 1: multi-speaker, 11 blocks (Speaker 1 Schedar narrator / Speaker 2 Orus Ibrahim; order S1,S1,S1,S1,S2,S1,S2,S1,S2,S1,S1) - «جوابات شقة ٧» narrator + Ibrahim - take 1
+r2 43.54s (24000 Hz) - Recording 2: multi-speaker, 5 blocks (Speaker 1 Enceladus Uncle Sayed / Speaker 2 Kore Om Hamada; order S1,S2,S1,S2,S1) - take 1
+r3 13.21s (24000 Hz) - Recording 3: multi-speaker, 2 blocks (Speaker 1 Puck Hamada / Speaker 2 Algieba Abu Samir) - take 1
+Model: Gemini 3.8 Flash TTS. Voices set in Speaker settings; every block Style and Text set exactly from the brief and verified equal in the DOM before Run. [long pause] tags left as written.
+Consecutive narrator blocks in r1 were made by adding alternating blocks and deleting the extra ones (the UI has no per-block speaker switch).
+Listening check: no local STT on the laptop, so all 3 WAVs were transcribed by Gemini 4 Hydrogen in an AI Studio chat. The transcripts match the brief sentence for sentence:
+no one says "long pause"/"pause" aloud, nothing cut or missing, and every number is right (ست شقق، ستة وتسعين، شقة سبعة، تلتمية وستين، تلاتة الفجر، تلات خبطات، ألفين وتمانية x2).
+Only possible nit: in r3 Gemini heard «هيتعور» as «هيتحور» (probably a transcription slip). Worth a quick listen to that word.
