@@ -1,0 +1,4 @@
+r1.wav 24.6 Algieba MINI battery VO
+# Gemini 3.8 Flash TTS, single speaker, voice Algieba; style and text set exactly from the brief (checked in the DOM / Get code), [short pause] tags left as written.
+# Take 1 of 1: 24.56 s, 24 kHz mono 16-bit. Longest gap 0.70 s (gaps over 0.6 s at ~2.0, 18.1, 21.1 s). Measured automatically.
+# Not checked by ear (no audio playback/STT in this unattended run): please check that "JCW" is said as J C W and "بي إم" as B M when building.
