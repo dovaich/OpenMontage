@@ -1,0 +1,8 @@
+r1.wav 32.3 Algenib
+r2.wav 29.0 Charon
+r3.wav 31.6 Sadaltager
+r4.wav 30.9 Iapetus
+# Gemini 3.8 Flash TTS, single speaker; style and text set exactly from the brief, [short pause] tags left as written. 24 kHz mono 16-bit.
+# Check: all four transcribed word for word by Gemini in AI Studio: no missing/added/cut words, no tag read aloud, "JCW" said as the letters J C W in all four.
+# Gaps (measured): longest r1 0.92 s, r2 0.88 s, r3 1.06 s, r4 1.12 s (natural sentence pauses/breaths).
+# Charon is take 2 (take 1 had several 1.1-1.3 s gaps). Others are take 1. r1 (Algenib) runs 32.3 s, a little over the 30 s target, because of the slow measured pace.
