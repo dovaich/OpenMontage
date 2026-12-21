@@ -61,7 +61,7 @@ globals (`flames`, `curtain`, `drawTV`, `hood`, `car`…) crash the page — ren
 
 ## Look 2 (Dec 2026)
 «الغسالة النووية» (`washer-src/`) was made with an upgraded look: 1080x1920 at 30 fps, expressive faces, fingers, richer sets, bright comfortable light, and a 4-worker renderer.
-The user approved the new faces ("كمل بالوشوش الجديدة"). Ask before changing the characters' look again. Start new family episodes from `washer-src/` (kit: `doc-toolkit/kit2.js`). «ليالي البلكونة» counter is at 49.
+After seeing it the user liked the overall difference (lighting, resolution, smooth motion) but PREFERS THE OLD EYES/FACES and character details, and said the code-made background music needs work. So: keep the engine8 faces and hands exactly, keep the render/lighting upgrade, and use real music (Lyria batch, see `seat14-music`). Start new family episodes from `washer-src/` (kit: `doc-toolkit/kit2.js`). «ليالي البلكونة» counter is at 49.
 Lesson: review frames of the ENCODED file, not only stills. An ffmpeg `blend=screen` in YUV tinted the whole video pink; keep `format=gbrp` before the blend (`encode2.sh`).
 
 ## Deliver
