@@ -59,6 +59,10 @@ Engine notes: `engine8.js` = living room/hallway/balcony + mom/son/dad/samir (`m
 see `characters/samir-car/README.md`). Put different sets far apart on x (market x 200, door x 300, sky x 2000 …). Name clashes with engine
 globals (`flames`, `curtain`, `drawTV`, `hood`, `car`…) crash the page — rename (watch for `PAGEERR Identifier ... already declared`).
 
+## Look 2 (Dec 2026)
+«الغسالة النووية» (`washer-src/`) was made with an upgraded look: 1080x1920 at 30 fps, expressive faces, fingers, richer sets, bright comfortable light, and a 4-worker renderer.
+The user has not yet said whether to keep it. If they liked it, start new family episodes from `washer-src/` (kit: `doc-toolkit/kit2.js`). «ليالي البلكونة» counter is at 49.
+
 ## Deliver
 - `SendUserFile` the MP4 + cover (+ new invention card and the updated cards cover).
 - Copy sources to `docs/briefs/<name>-src/` (ep, scene, build, sfx, lines.json, cover, README), set `queue/<batch>.status` to `done`, commit, push.
@@ -70,4 +74,4 @@ el-diouf-gayeen, kashef-el-kedb, om-hamada-live, markaz-el-siana, ajel (news), d
 Vertical 9:16: wifi-booster-2, sakhan, mobile-dryer, takyeef, natiga, abu-samir-car, vacuum, asly-work, asly-sharka, uber, life-story.
 Also vertical: white-friday, blanket (first LINEAR episodes: no cold open/rewind/hook), umbrella, potato-chicken (comment CTA «اقترح اختراع لإبراهيم» + «ليالي البلكونة» counter, now at 43).
 Best performer so far: «مقوّي الواي فاي النووي» (3.8k views vs 100–1000) → everyday problem + «النووي ٣٠٠٠» invention + family.
-Ideas not done yet: water heater ✔ done, AC ✔, results site ✔ … still open: washing machine, Ramadan lantern, exam cheating device, gas cylinder, elevator.
+Ideas not done yet: water heater ✔ done, AC ✔, results site ✔ … still open: Ramadan lantern, exam cheating device, gas cylinder, elevator.
