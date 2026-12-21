@@ -61,7 +61,8 @@ globals (`flames`, `curtain`, `drawTV`, `hood`, `car`…) crash the page — ren
 
 ## Look 2 (Dec 2026)
 «الغسالة النووية» (`washer-src/`) was made with an upgraded look: 1080x1920 at 30 fps, expressive faces, fingers, richer sets, bright comfortable light, and a 4-worker renderer.
-The user has not yet said whether to keep it. If they liked it, start new family episodes from `washer-src/` (kit: `doc-toolkit/kit2.js`). «ليالي البلكونة» counter is at 49.
+The user approved the new faces ("كمل بالوشوش الجديدة"). Ask before changing the characters' look again. Start new family episodes from `washer-src/` (kit: `doc-toolkit/kit2.js`). «ليالي البلكونة» counter is at 49.
+Lesson: review frames of the ENCODED file, not only stills. An ffmpeg `blend=screen` in YUV tinted the whole video pink; keep `format=gbrp` before the blend (`encode2.sh`).
 
 ## Deliver
 - `SendUserFile` the MP4 + cover (+ new invention card and the updated cards cover).
