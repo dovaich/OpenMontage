@@ -1,48 +1,56 @@
 Open Google AI Studio → Generate speech (TTS). Model: Gemini 3.8 Flash TTS.
-These are the voices for ONE episode («الغسالة النووية»). Make 2 separate recordings, both in multi-speaker mode (2 speakers).
-For each recording:
-1. Set Speaker 1 and Speaker 2 to the voices listed.
-2. Add the speech blocks in the exact order shown. Speakers alternate automatically (1, 2, 1, 2...).
-3. Paste each block's Style into the block's style box, and its Text into the text box. Leave the "[long pause]" tags exactly as written.
-4. Run, wait until the audio finishes, then download the WAV. If a run fails or comes out obviously short, run it again. Don't edit the text.
-Keep the delivery snappy, with no long dramatic pauses inside a line (except at the [long pause] tags).
+Voices for ONE short family comedy episode «الغسالة النووية». Natural, lively comedic acting, quick pace (the whole episode is about 55 seconds).
+Make 3 separate recordings. Leave "[long pause]" tags as written (do NOT read them aloud).
+LISTEN to each WAV: if someone says "long pause", or a sentence is missing or cut off, run it again. Download the WAVs. Don't edit the text.
 
 ==================================================
-RECORDING 1: Speaker 1 = Orus (Ibrahim, the inventor father), Speaker 2 = Puck (Hamada, 16-year-old son)
-==================================================
-Block 1 (Speaker 1, Ibrahim)
-Style: Egyptian Arabic, Cairo dialect, natural comedic acting, fast. A proud, overexcited inventor unveiling a gadget like a TV presenter.
-Text: ولا يهمك... قدامك: الغسالة النووية تلاتة آلاف! ركّبتلها موتور التوك توك.
-
-Block 2 (Speaker 2, Hamada)
-Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Worried and suspicious, watching the machine shake.
-Text: بابا... هي ليه بتتنطط كده؟
-
-Block 3 (Speaker 1, Ibrahim)
-Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Completely calm and confident, waving it off.
-Text: دي بتسخّن... سيبها تاخد راحتها.
-
-Block 4 (Speaker 2, Hamada)
-Style: Egyptian Arabic, Cairo dialect, natural comedic acting, fast. Full panic, shouting.
-Text: بابا! دي ماشية! دي خارجة من الحمام!
-
-Block 5 (Speaker 1, Ibrahim)
-Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Calm and pleased, writing in a notebook like a scientist.
-Text: ممتاز... نكتب في الكشكول: العصر بزيادة... والغسالة بتتمشى.
-
-==================================================
-RECORDING 2: Speaker 1 = Kore (Om Hamada, the mother), Speaker 2 = Algenib (English announcer)
+RECORDING 1 (multi-speaker): Speaker 1 = Kore (Om Hamada, the mother), Speaker 2 = Orus (Ibrahim, the inventor father)
 ==================================================
 Block 1 (Speaker 1, Om Hamada)
-Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Part 1: fed up and complaining, holding dripping wet clothes. Part 2: screaming in shock from the stairwell.
-Text: الغسالة مش بتعصر يا إبراهيم... الهدوم طالعة مية! [long pause] إبراهيم! الغسالة نزلت السلم لوحدها!
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. A mother at the end of her patience, shouting, very loud, holding a mountain of odd socks.
+Text: أربعين فردة شراب... ومفيش اتنين زي بعض!
 
-Block 2 (Speaker 2, Announcer)
-Style: English. A deep, gravelly video-game announcer voice, dramatic and deadpan, not too slow.
-Text: Spin cycle: maximum. Washing machine: escaped.
+Block 2 (Speaker 2, Ibrahim)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. First a serious discovery, then a proud inventor unveiling his masterpiece, loud and excited.
+Text: الغسالة هي اللي بتاكلهم! عشان كده عملت... الغسالة النووية تلاتة آلاف! بترجّع أي حاجة ضاعت!
+
+Block 3 (Speaker 1, Om Hamada)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Suspicious first, then sarcastic and loud.
+Text: أي حاجة؟ طب رجّعلي شبابي!
+
+Block 4 (Speaker 2, Ibrahim)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Embarrassed, dodging the subject. After the long pause: fake calm, hiding his panic.
+Text: احم... نبدأ بالشراب الأول. [long pause] عادي... عادي... دي بتدوّر على الفردة.
+
+Block 5 (Speaker 1, Om Hamada)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Screaming in panic.
+Text: يا لهوي! الغسالة بلعت إبراهيم!
+
+Block 6 (Speaker 2, Ibrahim)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Whispering in wonder, amazed, slow. After the long pause: shouting with all his strength while being pulled.
+Text: يا نهار أبيض... دي كل الشرابات اللي ضاعت من مصر كلها! [long pause] مسكت الفردة! شدّينا يا أم حمادة!
+
+Block 7 (Speaker 1, Om Hamada)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Dangerously quiet and slow, a calm threat.
+Text: حلو أوي... ومين بقى اللي هيطبّق ده كله؟
+
+Block 8 (Speaker 2, Ibrahim)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. Tired and defeated, then talking straight to the camera, friendly.
+Text: قولولي في الكومنتات... الشراب عندكم بيروح فين؟
 
 ==================================================
-After recording
+RECORDING 2 (multi-speaker): Speaker 1 = Puck (Hamada, 16-year-old son), Speaker 2 = Algieba (Abu Samir, the old neighbour)
 ==================================================
-Save as incoming/washer-batch/r1.wav and r2.wav, write incoming/washer-batch/manifest.txt (one line per file: `rN.wav <duration s> <what it is>`),
-set queue/washer-batch.status to `recorded`, commit and push to origin ccr-3b18907e-5bki3m.
+Block 1 (Speaker 1, Hamada)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. A dry, deadpan teenager who has given up. After the first long pause: worried, slow, staring at something behind his father. After the second long pause: happy and triumphant.
+Text: أنا رايح المدرسة بفردة حمرا... وفردة عليها بطيخ. [long pause] بابا... الغسالة بتمشي. [long pause] لقيت الفردة التانية!
+
+Block 2 (Speaker 2, Abu Samir)
+Style: Egyptian Arabic, Cairo dialect, natural comedic acting. An old man, relieved and grumpy at once, as if he has been waiting in a queue.
+Text: أخيرًا حد جه! أنا هنا من يوم التلات... كنت بدوّر على فردة شرابي!
+
+==================================================
+RECORDING 3 (single speaker): Algenib (English video-game announcer)
+==================================================
+Style: A deep, gravelly, epic video-game announcer, in English. Clear pause after each sentence.
+Text: Socks: found. Ibrahim: folding. Abu Samir: missing since Tuesday.
