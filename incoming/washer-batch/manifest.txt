@@ -1,2 +1,6 @@
-r1.wav 21.48 Recording 1, «الغسالة النووية»: Orus (Ibrahim) + Puck (Hamada), 5 blocks
-r2.wav 14.44 Recording 2: Kore (Om Hamada, with [long pause]) + Algenib (English announcer), 2 blocks
+r1.wav 34.48 Recording 1, «الغسالة النووية»: multi-speaker, Speaker 1 Kore (Om Hamada) / Speaker 2 Orus (Ibrahim), 8 blocks S1,S2,S1,S2,S1,S2,S1,S2 - take 1
+r2.wav 17.80 Recording 2: multi-speaker, Speaker 1 Puck (Hamada) / Speaker 2 Algieba (Abu Samir), 2 blocks - take 1
+r3.wav 10.33 Recording 3: single speaker Algenib (English announcer) "Socks: found. Ibrahim: folding. Abu Samir: missing since Tuesday." - take 1
+Model: Gemini 3.8 Flash TTS (AI Studio Generate speech), 24000 Hz mono. Voices, styles and texts checked in the DOM against the brief (all equal); [long pause] tags left as written.
+Listening check: the three WAVs were transcribed by Gemini in AI Studio. Every line is present and nothing is cut off; "long pause" is never spoken. Line order matches the brief.
+Note r1: the two [long pause] gaps came out short (~1 s, filled with "احم"/"آآ" and a gasp, around 0:16 and 0:25), so you may want to stretch them in the edit. r2 pauses are ~1.1-1.6 s.
