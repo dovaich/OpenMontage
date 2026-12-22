@@ -6,6 +6,7 @@ usage (repo root): python3 docs/briefs/pixel-duo-voice/make_video.py out.mp4 [--
 """
 import argparse, math, os, subprocess, sys, tempfile, wave
 from multiprocessing import Pool
+for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'): os.environ.setdefault(_v, '1')     # one frame per core, no thread fights
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,12 +25,12 @@ DUR = A0 + 39.64 + 0.9
 # ---------------------------------------------------------------- set + cast
 SET, LIGHTS, WIN = pe.cafe()
 LAMP = np.array([0, 1.93, 0.32])
+KEY = np.array([0, 1.96, 0.62])            # where the light is computed from: the lamp, pulled a little towards the camera
+PROPS = [p for p in SET if p[0] in ('cup', 'wood') and abs(p[1][:, 0].mean()) < 0.4 and p[1][:, 2].mean() > 0]
 CAST = {}
 for key, x, yaw in (('M', -0.32, 1.1), ('Y', 0.32, -1.1)):
     ch = pm.prepare('mariam' if key == 'M' else 'youssef')
-    head = np.array([x, ch['target'][1] + 0.05, 0])
-    Lk = LAMP - head; Lk = Lk / np.linalg.norm(Lk) + np.array([0, 0, 0.2])
-    ch['L'] = list(Lk); ch['rimL'] = [-x * 1.5, 0.35, -1.0]
+    ch['lamp'] = KEY; ch['rimL'] = [-x * 1.5, 0.35, -1.0]; ch['key'] = 0.80; ch['fill'] = 0.22; ch['candle'] = 0.10
     CAST[key] = dict(ch=ch, x=x, yaw=yaw, head_y=ch['target'][1] + 0.04)
 
 # ---------------------------------------------------------------- audio envelope -> jaw
@@ -48,7 +49,7 @@ def jaw_at(key, t):
     if speaking(t) != key: return 0.0
     i = int((t - A0) * EFPS)
     if i < 0 or i >= len(RMS): return 0.0
-    w = RMS[max(i - 1, 0):i + 2].mean()
+    seg = RMS[max(i - 3, 0):i + 4]; w = np.average(seg, weights=np.hanning(len(seg) + 2)[1:-1])
     return float(np.clip((w - 0.012) / 0.11, 0, 1) ** 0.7 * 0.11)
 
 # ---------------------------------------------------------------- performance
@@ -73,7 +74,9 @@ def pose(key, t):
     hy = look + 0.035 * noise(t, 1 if key == 'M' else 5, 0.21)
     hp = 0.02 * noise(t, 3 if key == 'M' else 8, 0.27)
     if sp == key:                                              # talking: small emphasis nods with the voice
-        hp += 0.06 * jaw_at(key, t) / 0.11 * (0.5 + 0.5 * math.sin(t * 5.1))
+        # (follows the loudness of the phrase, not every syllable)
+        loud = np.mean([jaw_at(key, t + d) for d in np.linspace(-0.45, 0.45, 13)]) / 0.11
+        hp += 0.06 * loud * (0.5 + 0.5 * math.sin(t * 4.1))
     if key == 'Y':
         hp += 0.13 * bump(ta, 15.9, 17.4)                      # "طب..." looks down, thinking
         hp += 0.11 * bump(ta, 25.4, 28.5, 0.6)                 # the long pause before the question
@@ -85,7 +88,27 @@ def pose(key, t):
         hp += 0.10 * bump(ta, 35.4, 38.5, 0.6)                 # shy smile, looks down
         hy += 0.07 * bump(ta, 35.4, 38.5, 0.6)
     br = 0.5 + 0.5 * math.sin(t * 2 * math.pi / 3.8 + (0 if key == 'M' else 1.9))
-    return dict(head_yaw=hy, head_pitch=hp, breath=br, jaw=jaw_at(key, t), blink=blink_at(key, t))
+    if key == 'M':
+        smile = 0.35 + 0.15 * bump(ta, 12.9, 15.2) + 0.65 * bump(ta, 32.5, 40.5, 0.5); brow = 0.9 * bump(ta, 24.2, 26.5, 0.25) + 0.3 * bump(ta, 0, 5)
+    else:
+        smile = 0.12 + 0.25 * bump(ta, 5.7, 12) + 0.85 * bump(ta, 33.4, 41, 0.6); brow = 0.5 * bump(ta, 8, 11.5) + 0.8 * bump(ta, 28.6, 32.2, 0.4)
+    return dict(head_yaw=hy, head_pitch=hp, breath=br, jaw=jaw_at(key, t), blink=blink_at(key, t), smile=smile, brow_up=brow, arms=arms(key, t))
+
+def talk(key, t):
+    """0..1: how much this person's free hand is up, explaining"""
+    ta = t - A0; return sum(bump(ta, a + 0.35, b - 0.5, 0.55) for w, a, b in TURNS if w == key and b - a > 2.5)
+
+def arms(key, t):
+    """near hand holds the cup, far hand rests on the table and lifts to explain while talking.
+    Character space: +x is the character's left; Mariam's right and Youssef's left are the camera side."""
+    s = -1 if key == 'M' else 1; near, far = ('Right', 'Left') if key == 'M' else ('Left', 'Right')
+    g = talk(key, t); w = 0.018 * noise(t, 21 if key == 'M' else 27, 0.55); w2 = 0.02 * noise(t, 31 if key == 'M' else 37, 0.7)
+    br = 0.002 * math.sin(t * 1.6)
+    n = dict(wrist=(s * 0.265, 1.105 + br, 0.20), pole=(s * 0.8, -0.6, -0.7), fingers=(-s * 0.35, -0.10, 1), palm=(-s, -0.10, -0.35), curl=0.62)
+    rest = np.array([-s * 0.21, 1.085, 0.155]); up_ = np.array([-s * 0.17 + w, 1.20 + w2, 0.27])
+    f0, f1 = np.array([s * 0.95, -0.12, 0.45]), np.array([s * 0.25, 0.55, 0.8]); p0, p1 = np.array([0, -1, 0.0]), np.array([s * 0.7, 0.45, -0.3])
+    f = dict(wrist=rest + (up_ - rest) * g, pole=(-s * 0.8, -0.7, -0.6), fingers=f0 + (f1 - f0) * g, palm=p0 + (p1 - p0) * g, curl=0.22 + 0.22 * g)
+    return {near: n, far: f}
 
 # ---------------------------------------------------------------- shots
 def lerp(a, b, k): return tuple(np.asarray(a) + (np.asarray(b) - np.asarray(a)) * k)
@@ -117,16 +140,18 @@ def camera(t):
 
 # ---------------------------------------------------------------- frame
 def compose(t):
-    cam, tg, fov = camera(t)
-    env, Ze = pe.render_env(SET, LIGHTS, WIN, W, H, cam, tg, fov)
-    layers = [(env, np.isfinite(Ze), Ze)]
+    cam, tg, fov = camera(t); people = []
     for key, c in CAST.items():
-        p = pose(key, t); bl = p.pop('blink')
-        sway = 0.012 * noise(t, 11 if key == 'M' else 13, 0.15)
-        img, a, Z = pm.frame(c['ch'], W, H, cam=cam, target=tg, fov=fov, world=(c['yaw'] + sway, c['x'], 0, 0.0),
-                             ret_z=True, blink=bl, **p)
-        layers.append((img, a, Z))
-    return pe.composite(layers)
+        p = pose(key, t); bl = p.pop('blink'); br = p.pop('brow_up')
+        world = (c['yaw'] + 0.012 * noise(t, 11 if key == 'M' else 13, 0.15), c['x'], 0, 0.0)
+        people.append((c['ch'], world, p, bl, br, pm.posed(c['ch'], world, **p)))
+    # one shadow map from the lamp for everybody and for the things on the table
+    sh = pm.Shadow([q for x in people for q in x[5]] + PROPS, KEY, (0, 1.0, 0.25))
+    env, Ze = pe.render_env(SET, LIGHTS, WIN, W, H, cam, tg, fov, shadow=sh, blur=0.0 if abs(cam[0]) < 0.3 else 1.0, t=t)
+    layers = [(env, np.isfinite(Ze), Ze)]
+    for ch, world, p, bl, br, parts in people:
+        layers.append(pm.frame(ch, W, H, cam=cam, target=tg, fov=fov, world=world, ret_z=True, blink=bl, brow_up=br, parts=parts, shadow=sh, **p))
+    return pe.finish(pe.composite(layers), t, cam, tg, fov, lens=float(abs(cam[0]) >= 0.3))
 
 ASM = 1.9
 def assemble(t, can):
@@ -151,7 +176,7 @@ def render(args):
     if t < ASM: can = assemble(t, can)
     fade = min(1.0, max(0.0, (DUR - t) / 0.6))
     can = can * fade
-    Image.fromarray(np.clip(can, 0, 255).astype(np.uint8)).resize((W * SCALE, H * SCALE), Image.NEAREST).save(f'{d}/f{i:05d}.png')
+    Image.fromarray(np.clip(can, 0, 255).astype(np.uint8)).save(f'{d}/f{i:05d}.png', compress_level=1)     # ffmpeg enlarges it
     return i
 
 if __name__ == '__main__':
@@ -169,6 +194,6 @@ if __name__ == '__main__':
                 if k % 60 == 0: print(f'{k}/{n}', flush=True)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(A.fps), '-i', f'{d}/f%05d.png',
                         '-itsoffset', str(A0), '-i', VOICE,
-                        '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', '24',
+                        '-map', '0:v', '-map', '1:a', '-vf', f'scale={W * SCALE}:{H * SCALE}:flags=neighbor', '-c:v', 'libx264', '-crf', '20', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-r', '24',
                         '-c:a', 'aac', '-b:a', '192k', '-af', 'apad', '-t', f'{DUR:.2f}', '-movflags', '+faststart', A.out], check=True)
     print('saved', A.out)

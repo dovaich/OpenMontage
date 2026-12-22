@@ -88,6 +88,9 @@ ENV_R = dict(
     wall=ramp('#0b1014', '#111a20', '#18242c', '#1f2f38', '#283b45', '#324853', '#3d5662', '#4b6672'),
     brick=ramp('#120a0b', '#1e1112', '#2c1918', '#3b221f', '#4b2c27', '#5c3730', '#6e433a'),
     floor=ramp('#0a0708', '#120d0d', '#1c1514', '#271d1b', '#332623', '#41302b', '#503a33'),
+    coffee=ramp('#120806', '#1f0f0a', '#2f180f', '#452416', '#5e3420', '#7a482c'),
+    bottle=ramp('#07100c', '#0e2018', '#173324', '#224a33', '#326546', '#4b8560', '#79ad86'),
+    book=ramp('#1c0b0c', '#321315', '#4c1d1e', '#682a28', '#863c34', '#a45444'),
     cup=ramp('#3a3230', '#5d524c', '#837670', '#a99c94', '#c9bdb4', '#e2d8ce', '#f3ebe2'),
     brass=ramp('#1a1208', '#2e200c', '#463112', '#604418', '#7d5a22', '#9c742f', '#bd9244', '#dcb466'),
     leaf=ramp('#060d08', '#0b1a10', '#112817', '#18371e', '#214827', '#2c5a31', '#3a6e3d'),
@@ -99,34 +102,38 @@ EMISSIVE = {'bulb': '#ffd9a0', 'candle': '#ffb866', 'string': '#ffcf8a'}
 def env_kind(name):
     return name.split('.')[0]
 
-def shade_env(parts, Z, NRM, MID, POS, basis, lights, window=None, ambient=0.24, seed=3):
+def shade_env(parts, Z, NRM, MID, POS, basis, lights, window=None, ambient=0.17, seed=3, shadow=None, PW=None):
     """pixel-art shading for set pieces: warm point lights (lamps), a cool window fill, banded + dithered"""
     H, W = Z.shape
     img = np.zeros((H, W, 3)); hit = MID >= 0
     names = np.array([env_kind(p[0]) for p in parts] + [''])
     Kn = names[MID]; Kn[~hit] = ''
     yy, xx = np.mgrid[0:H, 0:W]
-    tot = np.full((H, W), ambient)
-    for (lp, inten, rad) in lights:
+    tot = np.full((H, W), ambient) + 0.05 * NRM[..., 1]
+    lit = np.ones((H, W))
+    if shadow is not None and hit.any(): lit[hit] = 0.25 + 0.75 * shadow.lit(POS[hit], NRM[hit], bias=0.012)
+    for li, (lp, inten, rad) in enumerate(lights):
         d = np.asarray(lp) - POS; dist = np.linalg.norm(d, axis=-1) + 1e-6
         ndl = np.clip((NRM * d).sum(-1) / dist, 0, 1)
-        tot += inten * ndl / (1 + (dist / rad) ** 2)
+        tot += inten * ndl / (1 + (dist / rad) ** 2) * (lit if li == 0 else 1)      # only the main lamp casts shadows
     zf = np.where(np.isfinite(Z), Z, np.nan); zz = np.nan_to_num(zf, nan=np.nanmax(zf) if np.isfinite(zf).any() else 10)
     ao = np.clip(1 - np.clip(zz - pm.box(zz, 2), 0, None) * 25, 0.6, 1)
     for k, rp in ENV_R.items():
         m = Kn == k
         if not m.any(): continue
-        v = np.clip(tot[m] * ao[m], 0, 1.2) / 1.2
-        n = len(rp)
+        v = np.clip((tot[m] + (0.22 * np.clip(-NRM[m] @ basis[2], 0, 1) if k in ('cup', 'coffee') else 0)) * ao[m], 0, 1.2) / 1.2
+        rp = pm.fine(rp, 2); n = len(rp)
         if k in ('wood', 'floor', 'darkwood'):     # planks / grain
             g = np.sin(POS[m][:, 0] * 9 + np.sin(POS[m][:, 1] * 30) * 0.6) * 0.04 + ((np.floor(POS[m][:, 2 if k == 'floor' else 1] * (6 if k == 'floor' else 14)) % 2) * 0.05)
-            v = v * (0.92 + g)
+            v = v * (0.92 + g) + (pm.vnoise(POS[m] * np.array([14, 120, 90])) - 0.5) * 0.07
+        if k == 'wall':                            # plaster: uneven, slightly stained
+            v = v + (pm.vnoise(POS[m] * 7) - 0.5) * 0.10 + (pm.vnoise(POS[m] * 40, 2) - 0.5) * 0.04
         if k == 'brick':
             u = POS[m][:, 0]; vv = POS[m][:, 1]
             row = np.floor(vv / 0.075); off = (row % 2) * 0.11
             mortar = (np.abs(((u + off) / 0.22) % 1 - 0.5) > 0.46) | (np.abs((vv / 0.075) % 1 - 0.5) > 0.42)
             v = np.where(mortar, v * 0.55, v * (0.9 + 0.2 * ((np.sin(row * 12.9 + np.floor((u + off) / 0.22) * 78.2) * 43758.5) % 1)))
-        idx = np.clip(np.floor(v * (n - 0.01) + pm.BAYER[yy[m] % 4, xx[m] % 4] * pm.DITHER * 1.15), 0, n - 1).astype(int)
+        idx = np.clip(np.floor(v * (n - 0.01) + pm.BAYER[yy[m] % 4, xx[m] % 4] * pm.DITHER * 2), 0, n - 1).astype(int)
         img[m] = rp[idx]
     m = Kn == 'chalk'                              # chalkboard: dark slate with chalk lines of "text"
     if m.any():
@@ -137,6 +144,9 @@ def shade_env(parts, Z, NRM, MID, POS, basis, lights, window=None, ambient=0.24,
         Pm = POS[m]; v_ = (Pm[:, 1] - Pm[:, 1].min()) / max(np.ptp(Pm[:, 1]), 1e-6)
         col = np.where((v_ > 0.55)[:, None], hexs('#c06a3a'), np.where((v_ > 0.3)[:, None], hexs('#7a3550'), hexs('#22263d')))
         img[m] = col * np.clip(0.45 + tot[m][:, None] * 0.6, 0, 1.1)
+    w_ = np.clip(tot - 0.2, 0, 1)[..., None]        # warm where the lamps reach, cool where they do not
+    img = img * (np.array([0.88, 0.95, 1.12]) * (1 - w_) + np.array([1.12, 0.99, 0.82]) * w_)
+    cm = np.isin(Kn, ['cup', 'coffee']); img[cm] *= np.array([1.10, 1.0, 0.86])          # candle light on the china
     for k, col in EMISSIVE.items():
         m = Kn == k
         img[m] = hexs(col)
@@ -151,33 +161,37 @@ def shade_env(parts, Z, NRM, MID, POS, basis, lights, window=None, ambient=0.24,
     return img, hit
 
 def night_city(P, win, yy, xx):
-    """what you see through the cafe window: dusk sky, skyline, lit windows, blurred street lights (bokeh)"""
-    u = P[:, 0]; v = P[:, 1]
-    rng_u = (u - win['x0']) / (win['x1'] - win['x0']); rng_v = (v - win['y0']) / (win['y1'] - win['y0'])
-    sky_top, sky_bot = hexs('#0a0c1e'), hexs('#3a2448')
-    col = sky_top * rng_v[:, None] + sky_bot * (1 - rng_v[:, None])
-    # skyline: building heights per column of 0.12 m
-    bi = np.floor(u / 0.12).astype(int)
-    hgt = 0.25 + ((np.sin(bi * 12.9898) * 43758.5453) % 1) * 0.55
-    bld = rng_v < hgt
-    col = np.where(bld[:, None], hexs('#0e0c16') * (0.9 + 0.2 * ((bi % 3) == 0))[:, None], col)
-    # lit windows on the buildings
-    wu = np.floor(u / 0.035); wv = np.floor(v / 0.05)
-    lit = bld & (((np.sin(wu * 7.13 + wv * 3.71) * 43758.5) % 1) > 0.72) & ((u / 0.035) % 1 < 0.55) & ((v / 0.05) % 1 < 0.5)
-    col = np.where(lit[:, None], hexs('#d9a659') * (0.6 + 0.4 * ((np.sin(wu * 3.3 + wv) * 9.1) % 1))[:, None], col)
-    # bokeh: big soft circles of street light near the bottom
-    for k in range(14):
-        cu = win['x0'] + ((np.sin(k * 91.7) * 43758.5) % 1) * (win['x1'] - win['x0'])
-        cv = win['y0'] + (0.05 + ((np.sin(k * 17.3) * 9631.1) % 1) * 0.35) * (win['y1'] - win['y0'])
-        r = 0.05 + ((k * 0.37) % 1) * 0.06
-        d = np.sqrt((u - cu) ** 2 + (v - cv) ** 2)
-        c = hexs(['#ffb35c', '#ff7a59', '#7fb7ff', '#ffd27a'][k % 4])
-        a = np.clip(1 - d / r, 0, 1) ** 0.6 * 0.55
-        a = np.where(a > pm.BAYER[yy % 4, xx % 4] * 0.5 + 0.12, a, 0)
-        col = col * (1 - a[:, None]) + c * a[:, None]
+    """what you see through the cafe window: dusk sky, three skylines fading into haze, lit windows, street bokeh"""
+    u = P[:, 0]; v = P[:, 1]; h1 = lambda x: (np.sin(x) * 43758.5453) % 1
+    rv = (v - win['y0']) / (win['y1'] - win['y0'])
+    stops = np.array([hexs(c) for c in ('#6b3a52', '#4a2f5a', '#262450', '#12142f', '#0a0c1e')])
+    q = np.clip(rv, 0, 1) * 4 + pm.BAYER[yy % 4, xx % 4] * 0.12; q = np.floor(q * 6) / 6; i = np.clip(q.astype(int), 0, 3); f = np.clip(q - i, 0, 1)[:, None]
+    col = stops[i] * (1 - f) + stops[i + 1] * f
+    star = (h1(np.floor(u / 0.007) * 12.7 + np.floor(v / 0.007) * 91.3 + np.sin(np.floor(u / 0.007)) * 5) > 0.9985) & (rv > 0.6); col[star] = hexs('#b9c4e8')
+    for bw, lo, hi, body, wcol, wu, wv, dens, sd in ((0.085, 0.42, 0.40, '#2c2547', '#b98a6a', 0.014, 0.022, 0.78, 3.0),
+                                                     (0.13, 0.25, 0.45, '#1a1830', '#e0a860', 0.020, 0.031, 0.68, 7.0),
+                                                     (0.21, 0.10, 0.36, '#0d0c18', '#ffc673', 0.030, 0.044, 0.62, 11.0)):
+        bi = np.floor(u / bw + sd); x_ = u / bw + sd - bi
+        hgt = lo + h1(bi * 12.9898 + sd) * hi; roof = hgt + 0.035 * ((x_ > 0.3) & (x_ < 0.62) & (h1(bi * 5.1) > 0.4))
+        bld = (rv < roof) & (x_ > 0.03)
+        shade_ = 1 + 0.35 * (x_ < 0.10) - 0.25 * (x_ > 0.88)
+        col = np.where(bld[:, None], hexs(body) * shade_[:, None], col)
+        cu, cv = np.floor(u / wu), np.floor(v / wv)
+        on = bld & (rv < hgt - 0.03) & (h1(cu * 7.13 + cv * 3.71 + sd) > dens) & ((u / wu) % 1 < 0.6) & ((v / wv) % 1 < 0.55) & (x_ > 0.1) & (x_ < 0.9)
+        tone = h1(cu * 3.3 + cv * 1.7 + sd)
+        wc = np.where((tone > 0.82)[:, None], hexs('#8fb4e0'), hexs(wcol)) * (0.55 + 0.45 * h1(cu + cv * 9.1))[:, None]
+        col = np.where(on[:, None], wc, col)
+    for k in range(20):          # street lights and cars, out of focus
+        cu = win['x0'] + h1(k * 91.7) * (win['x1'] - win['x0']); cv = win['y0'] + (0.02 + h1(k * 17.3) * 0.26) * (win['y1'] - win['y0'])
+        r = 0.028 + ((k * 0.37) % 1) * 0.045; d = np.sqrt((u - cu) ** 2 + (v - cv) ** 2) / r
+        a = np.where(d < 1, 0.26 + 0.22 * (d > 0.8), 0)
+        col = col * (1 - a[:, None]) + hexs(['#ffb35c', '#ff6a50', '#7fb7ff', '#ffd27a', '#ff9a5c'][k % 5]) * a[:, None]
     return col
 
 # ---------------------------------------------------------------- the night cafe set
+BULBS = ((-2.05, 2.10, -0.75), (-1.75, 2.28, -0.25), (-2.15, 1.98, 0.35), (2.05, 2.14, -0.70), (1.78, 2.30, -0.2), (2.15, 1.96, 0.4), (-1.5, 2.36, -1.0), (1.5, 2.36, -1.0))
+CUPS = ((-0.105, 0.335, 1), (0.105, 0.335, -1))
+
 def cafe():
     """returns (parts, lights, window). Table at the origin; characters stand at x=±0.38, z≈0."""
     P = []
@@ -195,13 +209,16 @@ def cafe():
     # side walls
     P += [box((-2.6, 1.6, 0), (0.1, 3.2, 4), 'wall'), box((2.6, 1.6, 0), (0.1, 3.2, 4), 'wall')]
     # high round table between the two
-    P.append(cylinder((0, 1.02, 0.32), 0.36, 0.36, 0.04, 'wood', seg=28))
+    P.append(cylinder((0, 1.02, 0.27), 0.40, 0.41, 0.04, 'wood', seg=40))
     P.append(cylinder((0, 0.05, 0.32), 0.035, 0.035, 0.97, 'metal', seg=10))
     P.append(cylinder((0, 0.0, 0.32), 0.22, 0.2, 0.05, 'metal', seg=20))
-    # cups + saucers
-    for x, z in ((-0.15, 0.36), (0.16, 0.3)):
-        P.append(cylinder((x, 1.06, z), 0.06, 0.06, 0.008, 'cup', seg=16))
-        P.append(cylinder((x, 1.068, z), 0.032, 0.04, 0.07, 'cup', seg=16))
+    # cups: saucer, rounded cup, coffee, handle
+    for x, z, hs in CUPS:
+        P.append(cylinder((x, 1.06, z), 0.045, 0.062, 0.008, 'cup', seg=22))
+        P.append(cylinder((x, 1.068, z), 0.022, 0.036, 0.022, 'cup', seg=22, caps=False)); P.append(cylinder((x, 1.09, z), 0.036, 0.040, 0.038, 'cup', seg=22, caps=False))
+        P.append(cylinder((x, 1.115, z), 0.0385, 0.0385, 0.004, 'coffee', seg=22))
+        for k in range(15):
+            a_ = math.pi * (k / 14 - 0.5); P.append(sphere((x + hs * (0.038 + 0.017 * math.cos(a_)), 1.099 + 0.017 * math.sin(a_), z), 0.0055, 'cup', seg=5))
     P.append(cylinder((0.0, 1.06, 0.45), 0.025, 0.025, 0.05, 'brass', seg=10))      # candle holder
     P.append(sphere((0.0, 1.13, 0.45), 0.012, 'candle', seg=6, squash=(1, 1.6, 1)))
     # pendant lamp above the table
@@ -232,24 +249,83 @@ def cafe():
     P.append(box((-2.52, 1.6, -0.1), (0.02, 0.43, 0.58), 'poster'))
     P.append(cylinder((-2.5, 1.95, 0.55), 0.05, 0.08, 0.1, 'brass', seg=10))
     P.append(sphere((-2.48, 2.0, 0.55), 0.035, 'bulb', seg=6))
+    # both side walls: wood panelling, bottle shelves; pendant bulbs hang along them (they turn into bokeh in close-ups)
+    for sx in (-1, 1):
+        P.append(box((sx * 2.52, 0.6, 0), (0.05, 1.2, 4), 'wood')); P.append(box((sx * 2.50, 1.21, 0), (0.09, 0.04, 4), 'darkwood'))
+        for yk in (1.98, 2.32):
+            P.append(box((sx * 2.42, yk, -0.55), (0.24, 0.035, 1.2), 'wood'))
+            for k in range(9):
+                kind_ = ('bottle', 'brass', 'book', 'cup')[(k * 7 + int(yk * 10)) % 4]; hh = 0.13 + 0.07 * ((k * 5) % 3)
+                P.append(cylinder((sx * 2.42, yk + 0.018, -1.08 + k * 0.13), 0.036, 0.034 if kind_ != 'bottle' else 0.026, hh, kind_, seg=9))
+    for x, y, z in BULBS:
+        P.append(cylinder((x, y + 0.04, z), 0.004, 0.004, 3.1 - y, 'metal', seg=4, caps=False)); P.append(sphere((x, y, z), 0.035, 'bulb', seg=7, squash=(1, 1.25, 1)))
     lights = [((0, 1.93, 0.32), 1.6, 0.9),          # pendant (warm)
               ((-2.4, 2.0, 0.55), 0.5, 0.6),        # wall sconce
-              ((2.0, 2.3, 0.2), 0.25, 1.0),         # soft fill on the right wall
+              ((2.0, 2.1, -0.3), 0.75, 0.8), ((-2.0, 2.1, -0.4), 0.75, 0.8),         # soft fill on the right wall
               ((0.0, 1.14, 0.45), 0.35, 0.25),      # candle
               ((0, 2.5, wz + 0.15), 0.35, 1.2)]     # string lights
     window = dict(z=wz, x0=x0, x1=x1, y0=y0, y1=y1)
     return P, lights, window
 
-def render_env(parts, lights, window, W, H, cam, target, fov):
-    Z, NRM, MID, POS, basis = pm.raster(parts, W, H, np.asarray(cam, float), np.asarray(target, float), fov)
-    img, hit = shade_env(parts, Z, NRM, MID, POS, basis, lights, window)
+def _soft(img, m, r, k):
+    """blur img inside mask m only (out-of-focus background), without bleeding in what is not masked"""
+    w = m.astype(float); c = img * w[..., None]
+    for _ in range(k):
+        w = pm.box(w, r); c = np.stack([pm.box(c[..., i], r) for i in range(3)], -1)
+    return c / np.maximum(w, 1e-4)[..., None]
+
+def render_env(parts, lights, window, W, H, cam, target, fov, shadow=None, blur=0.0, t=0.0):
+    """blur: 0..1 lens blur for everything well behind the subject (close-ups)"""
+    cam = np.asarray(cam, float); target = np.asarray(target, float)
+    Z, NRM, MID, POS, basis = pm.raster(parts, W, H, cam, target, fov)
+    img, hit = shade_env(parts, Z, NRM, MID, POS, basis, lights, window, shadow=shadow)
+    if blur:
+        far = np.where(np.isfinite(Z), Z, 99) > np.linalg.norm(target - cam) + 0.45
+        yy, xx = np.mgrid[0:H, 0:W]; b = _soft(img, far, 2, 2)
+        b = np.floor(b / 9 + 0.5 + pm.BAYER[yy % 4, xx % 4][..., None] * 0.8) * 9          # back to a limited palette
+        img = np.where(far[..., None], np.clip(b, 0, 255), img)
     return img, Z
 
 def composite(layers, bg='#05060a'):
-    """layers: list of (img, mask, Z). Per pixel the nearest wins."""
+    """layers: list of (img, mask, Z). Per pixel the nearest wins. -> (image, depth)"""
     H, W = layers[0][0].shape[:2]
     out = np.zeros((H, W, 3)) + hexs(bg); zb = np.full((H, W), np.inf)
     for img, m, Z in layers:
         win = m & (Z < zb)
         out[win] = img[win]; zb[win] = Z[win]
-    return out
+    return out, zb
+
+def finish(comp, t, cam, target, fov, lens=0.0):
+    """light that lives in the air: halos around lamps, bokeh discs in close-ups, steam over the cups, a soft vignette"""
+    img, zb = comp; H, W = zb.shape; cam = np.asarray(cam, float); fw = np.asarray(target, float) - cam; fw /= np.linalg.norm(fw)
+    r_ = np.cross(fw, [0, 1, 0]); r_ /= np.linalg.norm(r_); u_ = np.cross(r_, fw); f = 1 / math.tan(fov / 2)
+    yy, xx = np.mgrid[0:H, 0:W]; dith = pm.BAYER[yy % 4, xx % 4]
+    def proj(p):
+        rel = np.asarray(p, float) - cam; z = rel @ fw
+        return ((rel @ r_) / z * f * 0.5 + 0.5 * W / H) * H, (0.5 - (rel @ u_) / z * f * 0.5) * H, z
+    fl = 1 + 0.06 * math.sin(t * 9.1) + 0.05 * math.sin(t * 13.7 + 1)
+    halos = [((0, 1.96, 0.32), 0.42, '#ffb45e', 0.20), ((0, 1.13, 0.45), 0.13, '#ff9440', 0.24 * fl)]
+    halos += [(b, 0.26, '#ffb45e', 0.34) for b in BULBS]
+    for p, rad, col, k in halos:
+        x, y, z = proj(p)
+        if z < 0.1: continue
+        R_ = rad / z * f * 0.5 * H; rr = max(R_, 13)
+        c = np.s_[max(int(y - rr), 0):max(int(y + rr) + 2, 0), max(int(x - rr), 0):max(int(x + rr) + 2, 0)]
+        if img[c].size == 0: continue
+        dist = np.hypot(xx[c] + 0.5 - x, yy[c] + 0.5 - y); free = zb[c] > z - 0.12
+        a = np.clip(1 - dist / R_, 0, 1) ** 2 * k; a = np.floor(np.clip(a + dith[c] * 0.035, 0, 1) * 28) / 28 * free
+        sub = img[c] + a[..., None] * hexs(col)
+        if lens and z > 1.2:
+            rb = 8.5 + 2.5 * math.sin(p[0] * 9); on = (dist < rb) & free
+            sub[on] = sub[on] * 0.35 + hexs('#ffc67c') * (0.62 + 0.22 * (dist[on] > rb - 1.6))[:, None]
+        img[c] = sub
+    for i, (cx, cz, _) in enumerate(CUPS):          # steam: two thin curls that rise, drift and fade
+        x, y, z = proj((cx, 1.125, cz)); s1 = f * 0.5 * H / z
+        if z < 0.2: continue
+        h = (y - yy) / s1
+        for j in (0, 1):
+            path = x + s1 * (0.010 * (j * 2 - 1) + 0.012 * np.sin(h * 55 - t * 2.1 + i * 2 + j * 1.9) * np.clip(h / 0.05, 0, 1))
+            a = np.clip(1 - np.abs(xx + 0.5 - path) / (s1 * (0.0045 + h.clip(0) * 0.06)), 0, 1) * np.clip(h / 0.02, 0, 1) * np.clip(1 - h / 0.15, 0, 1) * 0.30
+            a = np.where(a > dith * 0.12 + 0.06, a, 0) * (zb > z - 0.05); img = img + a[..., None] * (hexs('#d8d4dc') - img)
+    v = 1 - 0.30 * np.clip(np.hypot((xx / W - 0.5) * 1.1, (yy / H - 0.46)) - 0.33, 0, 1) * 2 + dith * 0.02
+    return np.clip(img * v[..., None], 0, 255)
