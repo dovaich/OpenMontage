@@ -76,20 +76,44 @@ for t in M['T_CNT']: d=.05;put(sfx,reverb(sin(1500,d)*np.exp(-tt(d)*80),.8,.3),t
 boom(M['T_CNT'][3]-.05,.4)
 heart(C('lift14'),M['T_LIFT'],62,96,.42);riser(M['T_LIFT']-1.2,M['T_LIFT']+.9,.03);boom(M['T_LIFT']+.75,.55,3,36);boom(LN['n11d']['t0']-.1,.65,3.6,33)
 boom(LN['n11e']['vox'][-1][0]-.05,.5,3,36)
-# --- music: Lyria beds, gain per section; [file, start, end, offset in file, gain]
+# --- music: dark Lyria beds (batch 2) over a composed atonal string/sub layer
 def load(f):
-    r=subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout;x=np.frombuffer(r,np.float32).reshape(-1,2).astype(float);a=np.abs(x).max(1);i=np.argmax(a>.01);x=x[i:];return x/np.sqrt((x**2).mean())*.1
-Q='../assets/music/';have=os.path.exists(Q+'h1_dread.mp3')
+    r=subprocess.run(['ffmpeg','-v','error','-i',f,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout;x=np.frombuffer(r,np.float32).reshape(-1,2).astype(float);a=np.abs(x).max(1);x=x[np.argmax(a>.01):];return x/np.sqrt((x**2).mean())*.1
+def rev(x,d=3.2,wet=.6): return reverb(x,d,wet)
+def strings(a,b,ms,g,rise=0.,trem=0.,bright=1500,fi=2.,fo=1.):  # bowed cluster: detuned saws, slow bow noise, optional glide (semitones) and tremolo
+    d=b-a;t=tt(d);
+    for side,pan in((0,-.45),(1,.45)):
+        x=np.zeros(len(t))
+        for m in ms:
+            for v in range(3):
+                vib=.12*np.sin(2*np.pi*(4.6+rs.rand())*t+rs.rand()*6)+.10*np.sin(2*np.pi*(.11+rs.rand()*.1)*t+rs.rand()*6);f=440*2**((m-69+(rs.rand()-.5)*.35+vib*.6+rise*(t/d)**1.6)/12);x+=2*((np.cumsum(f)/SR+rs.rand())%1)-1
+        x=flt(flt(x/len(ms)/3,bright),90,'high')+flt(nz(d),[1800,5200],'band')*.05
+        if trem: x*=.55+.45*np.sin(2*np.pi*trem*t+rs.rand())
+        x*=np.minimum(1,t/fi)*np.minimum(1,(d-t)/fo);y=rev(x)[:len(x)+SR*2];put(mus,edge(y,.05,1.),a,g,pan)
+def sub(a,b,m,g):
+    d=b-a;t=tt(d);f=440*2**((m-69)/12);x=np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*1.012*t)+.35*np.tanh(3*np.sin(2*np.pi*f*2*t));put(mus,x*np.minimum(1,t/3)*np.minimum(1,(d-t)/1.2),a,g)
+def scrape(t0,g=.05,d=3.,f=310):  # bowed metal, inharmonic
+    t=tt(d);x=sum(np.sin(2*np.pi*f*r*(1+.006*np.sin(2*np.pi*.7*t+k))*t+k)/(k+1) for k,r in enumerate((1,1.47,2.09,2.56,3.39,4.08)));x*=(.6+.4*flt(nz(d),30)*8)*np.sin(np.pi*t/d)**1.5;put(mus,rev(x,3.6,.9),t0,g,rs.uniform(-.7,.7))
+def box(t0,m,g=.05): d=2.6;t=tt(d);f=440*2**((m-69+rs.uniform(-.35,.35))/12);put(mus,rev((np.sin(2*np.pi*f*t)+.4*np.sin(2*np.pi*f*3.01*t)*np.exp(-t*6))*np.exp(-t*2.4),3.,.7),t0,g,rs.uniform(-.4,.4))
+v=lambda k,i:LN[k]['ph'][i]
+CG=.9 if os.path.exists('../../../incoming/seat14-music2/x3_ghost.mp3') else 1.8
+for a,b,m in [(.1,C('driver'),28),(C('driver'),C('look'),27),(C('look'),M['T_TURN']-.05,29),(C('empty'),C('morn'),28),(C('sink'),C('took'),26),(C('year'),M['T_LIFT'],28),(C('away'),DUR-.1,27)]: sub(a,b,m,.05*CG)
+strings(.3,C('walk')+1,[40,41,47],.10*CG);strings(C('stop')-1.5,C('ask')+.3,[59,60,66],.055*CG,.6);strings(C('driver'),C('fare')+1,[39,40,46,51],.085*CG)
+strings(C('fare')+.5,C('coins')+1,[38,44,45],.08*CG);strings(C('coins')+.5,C('look')+1.5,[63,64,70],.038*CG,0,0,2400);strings(C('win87')-.5,C('woman'),[41,42,47,53],.085*CG)
+strings(C('woman')-.5,M['T_TURN']-.1,[65,66,71,72],.075*CG,5,7.5,3000,2.5,.04);strings(LN['n7b']['t0']+.1,C('phone')+.3,[77,78,83,84],.035*CG,-1,0,5000,.05,1.)
+strings(C('help')-.1,C('mom2'),[60,61,67],.075*CG,2,8.5,2600,.4,.2);strings(C('empty')+.3,C('morn'),[40,46,47,53],.085*CG);strings(C('sink'),C('took'),[38,39,45,50],.09*CG,-1.5);strings(C('rule'),C('year')+.8,[50,51,56],.06*CG,0,0,1400,1.)
+strings(C('year')+1,C('count'),[40,41,47],.085*CG);strings(C('count'),M['T_LIFT']+.7,[58,59,64,65],.07*CG,4,6.5,2800,3.,.05);strings(LN['n11d']['t0']-.05,C('away'),[76,77,82,83],.032*CG,0,0,5200,.04,1.);strings(C('away')+.2,DUR-.3,[39,40,46,52],.09*CG,.5)
+for t0,f in [(5.2,220),(16.5,310),(33.2,260),(45,190),(75.5,240),(84.5,330),(127,210),(144.5,170),(171,280),(203,230),(209.5,190)]: scrape(t0,.03*CG,3.4,f)
+for t0,m in [(v('n5b',1)+.9,87),(v('n5b',3)-.7,86),(LN['n5b']['t1']-.2,81),(v('n9b',1)-.6,87),(LN['n9b']['t1']-.1,86),(C('stop87')+.5,87),(v('s3',1)+1.8,86),(v('s3',2)+1.9,81),(LN['s4']['t1']+.2,87),(LN['n11d']['t1']+.5,86),(T:=LN['n11e']['t1']+.3,87),(T+1.4,86),(T+3.0,81)]: box(t0,m,.05*CG)
+Q='../../../incoming/seat14-music2/';have=os.path.exists(Q+'x3_ghost.mp3')
 if have:
-    h1,h2,h3=[load(Q+f) for f in('h1_dread.mp3','h2_tension.mp3','h3_sorrow.mp3')]
+    x1,x2,x3=[load(Q+f) for f in('x1_dread.mp3','x2_tension.mp3','x3_ghost.mp3')]
     def bed(x,a,b,off,g,fi=1.5,fo=1.2):
-        d=b-a;n=int(d*SR);y=x[int(off*SR):]
-        while len(y)<n: k=int(3*SR);f=np.linspace(0,1,k)[:,None];z=x.copy();y=np.concatenate([y[:-k],y[-k:]*(1-f)+z[:k]*f,z[k:]])
-        y=y[:n].copy();i,j=int(min(fi,d/2)*SR),int(min(fo,d/2)*SR);y[:i]*=np.sin(np.linspace(0,np.pi/2,i))[:,None];y[n-j:]*=np.cos(np.linspace(0,np.pi/2,j))[:,None];put(mus,y,a,g)
-    bed(h1,0,C('look')+1,0,1.0,.3,2.5); bed(h2,C('look')-1,M['T_TURN']-.12,0,1.05,2.5,.1)
-    bed(h2,LN['n7b']['t1']+.3,LN['n7c']['t0'],40,.7,1,.3); bed(h2,LN['d4']['t0']-.3,LN['d5']['t0']-.35,45,.95,.5,.2)
-    bed(h1,C('empty')+.2,C('morn')+.8,30,.95,1.5,1.5); bed(h3,C('morn')+.2,LN['s4']['t1']+2.4,0,1.1,1.5,2.0)
-    bed(h1,C('year')+.2,M['T_LIFT']-.1,8,1.0,1.5,.3); bed(h2,LN['n11d']['t1']+.4,M['T_LOOP']+1.0,30,.85,.8,2.0); bed(h1,M['T_LOOP']-.3,DUR,0,.9,1.0,.15)
+        n=int((b-a)*SR);y=x[int(off*SR):]
+        while len(y)<n: k=int(3*SR);f=np.linspace(0,1,k)[:,None];y=np.concatenate([y[:-k],y[-k:]*(1-f)+x[:k]*f,x[k:]])
+        y=y[:n].copy();d=b-a;i,j=int(min(fi,d/2)*SR),int(min(fo,d/2)*SR);y[:i]*=np.sin(np.linspace(0,np.pi/2,i))[:,None];y[n-j:]*=np.cos(np.linspace(0,np.pi/2,j))[:,None];put(mus,y,a,g)
+    bed(x1,0,C('look')+1,0,1,.3,2.5);bed(x2,C('look')-1,M['T_TURN']-.12,0,1,2.5,.1);bed(x3,LN['n7b']['t1']+.3,LN['n7c']['t0'],20,.8,1,.3);bed(x2,LN['d4']['t0']-.3,LN['d5']['t0']-.35,45,.95,.4,.2)
+    bed(x1,C('empty')+.2,C('morn')+.8,30,1,1.5,1.5);bed(x3,C('morn')+.2,LN['s4']['t1']+2.4,0,1.05,1.5,2);bed(x1,C('year')+.2,M['T_LIFT']-.1,8,1,1.5,.3);bed(x3,LN['n11d']['t1']+.4,DUR,30,1,.8,.2)
 # silences before the scares
 for a,b in [(M['T_TURN']-.55,M['T_TURN']-.03),(LN['n7a']['t1']+.5,LN['n7b']['t0']-.12),(LN['n11c']['t1']+.35,LN['n11d']['t0']-.12)]:
     i,j=int(a*SR),int(b*SR);f=int(.12*SR)
