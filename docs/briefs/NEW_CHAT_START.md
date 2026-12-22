@@ -80,3 +80,6 @@ Ideas not done yet: water heater ✔ done, AC ✔, results site ✔ … still op
 
 ## Look rule (user, 22 Dec)
 Keep ALL the look-2 improvements (1080x1920, light, smooth motion, fingers, body acting, rounded dialogue box) but the FACE details stay the ORIGINAL ones (engine8 `drawFace`, 32px pixel eyes/brows/mouth). The seat14 build (`docs/briefs/seat14-src/`) is the reference for this mix.
+
+## Horror music (learned 22 Dec)
+Lyria 3.5 does not do atonal horror from text (6 of 8 tries came out dreamy or with a trap beat). `incoming/seat14-music2/x3_ghost.mp3` is the good one. The working recipe is in `docs/briefs/seat14-src/sfx.py`: x3_ghost + a half-speed low-passed copy of it + composed string clusters, sub, bowed metal and music box. «الراكب رقم ١٤» is finished (217.7 s); waiting for the user's opinion on faces and music. `incoming/seat14-music/c1_maqsum_comedy.mp3` (trim first 8 s) is meant for a possible new washer mix; not made yet, offer it.
