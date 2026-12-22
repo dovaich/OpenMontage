@@ -1,0 +1,11 @@
+h1_dread.mp3 116.2 lyria-3.5
+h2_tension.mp3 89.8 lyria-3.5
+h3_sorrow.mp3 91.6 lyria-3.5
+c1_maqsum_comedy.mp3 89.9 lyria-3.5
+
+Notes (AI Studio Generate music, Lyria 3.5 picked explicitly; the page now defaults to Lyria 4). MP3 192 kbps 44.1 kHz stereo; durations approximate (size/bitrate, they match the AI Studio player).
+Each track was checked by Gemini (AI Studio chat) for vocals, drums and hits:
+- h1_dread: take 2. Take 1 had soft cinematic drums from 0:24, so it was regenerated with an added line "Strictly no percussion of any kind ... quiet and ambient from start to end". Take 2: no percussion, no hits. Has a soft wordless ambient choir-like pad under the strings (0:16-1:01, 1:20-1:48) and a flute breath at ~1:02; no words.
+- h2_tension: take 3. Takes 1 and 2 both had a trap beat (808, hi-hats) and a drop at ~0:35, so the prompt was rephrased: the "pulsing heartbeat" became a slow breathing drone, plus "Absolutely no drums, no percussion, no 808, no kick, no hi-hats, no beat, no bass drop, no impacts". Take 3: no drums or hits, soft celesta/glockenspiel chimes, soft wordless pad (0:08-0:15, 0:55-1:15). It came out more wistful/dreamy than tense; ask again if it is too soft.
+- h3_sorrow: take 1, clean (solo piano and cello, rain ambience, no percussion, no vocals).
+- c1_maqsum_comedy: take 1. It opens with a short female sigh (~0:05) and a giggle (~0:07) BEFORE the band enters at ~0:08. TRIM THE FIRST ~8 s. After that it is instrumental (light percussion, accordion, clarinet, pizzicato). A retry (with "no laughs, giggles...") still had giggles at 0:04-0:07, laid over the percussion, so take 1 was kept because it trims cleanly.
