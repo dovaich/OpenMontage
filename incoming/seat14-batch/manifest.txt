@@ -1,0 +1,10 @@
+r1.wav 166.11 Recording 1, «الراكب رقم ١٤»: multi-speaker, Speaker 1 Schedar (narrator) / Speaker 2 Orus (Ibrahim), 11 blocks S1,S2,S1,S2,S1,S2,S1,S2,S1,S2,S1 - take 1
+r2.wav 32.69 Recording 2: multi-speaker, Speaker 1 Enceladus (Uncle Sayed) / Speaker 2 Gacrux (old woman), 2 blocks - take 1
+r3.wav 9.54 Recording 3: single speaker Kore (Om Hamada on the phone) - take 1
+Model: Gemini 3.8 Flash TTS (AI Studio Generate speech), 24000 Hz mono 16-bit. Voices, styles and texts checked in the DOM against the brief (all equal); [long pause] tags left as written.
+Note: the WAV header byte-rate field says 96000 (should be 48000), so naive duration readers report half the length; the durations above are bytes/48000 and match the AI Studio player.
+Listening check: Gemini in AI Studio transcribed all three WAVs. Every line is present in order, nothing is cut off, "long pause" is never spoken.
+1987 is spoken «ألف تسعمية سبعة وتمانين», 13 «تلاتاشر», 14 «أربعتاشر».
+Pauses: the [long pause] gaps are mostly 1.1-1.8 s (r1 longest 2.5 s before the final address to the listener, around 2:29), so you may want to stretch some in the edit.
+r1 block 8: «لوحدي؟» follows «مش راضي يقف!» with almost no gap (~1:46-1:47); add a pause in the edit if needed.
+r2: Uncle Sayed pronounces ق as a hard g (قبلها/الباقي → جبلها/الباجي), which fits the Upper-Egyptian style asked for.
