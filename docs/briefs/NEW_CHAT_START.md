@@ -83,3 +83,5 @@ Keep ALL the look-2 improvements (1080x1920, light, smooth motion, fingers, body
 
 ## Horror music (learned 22 Dec)
 Lyria 3.5 does not do atonal horror from text (6 of 8 tries came out dreamy or with a trap beat). `incoming/seat14-music2/x3_ghost.mp3` is the good one. The working recipe is in `docs/briefs/seat14-src/sfx.py`: x3_ghost + a half-speed low-passed copy of it + composed string clusters, sub, bowed metal and music box. «الراكب رقم ١٤» is finished (217.7 s); waiting for the user's opinion on faces and music. `incoming/seat14-music/c1_maqsum_comedy.mp3` (trim first 8 s) is meant for a possible new washer mix; not made yet, offer it.
+
+**User approved (22 Dec) «الراكب رقم ١٤»: «كلو تمام».** Original faces + all other improvements, and this horror music recipe, are now the standard. The washer remake was offered but not requested yet.
