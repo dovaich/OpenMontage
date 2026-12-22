@@ -76,3 +76,7 @@ Vertical 9:16: wifi-booster-2, sakhan, mobile-dryer, takyeef, natiga, abu-samir-
 Also vertical: white-friday, blanket (first LINEAR episodes: no cold open/rewind/hook), umbrella, potato-chicken (comment CTA «اقترح اختراع لإبراهيم» + «ليالي البلكونة» counter, now at 43).
 Best performer so far: «مقوّي الواي فاي النووي» (3.8k views vs 100–1000) → everyday problem + «النووي ٣٠٠٠» invention + family.
 Ideas not done yet: water heater ✔ done, AC ✔, results site ✔ … still open: Ramadan lantern, exam cheating device, gas cylinder, elevator.
+
+
+## Look rule (user, 22 Dec)
+Keep ALL the look-2 improvements (1080x1920, light, smooth motion, fingers, body acting, rounded dialogue box) but the FACE details stay the ORIGINAL ones (engine8 `drawFace`, 32px pixel eyes/brows/mouth). The seat14 build (`docs/briefs/seat14-src/`) is the reference for this mix.
