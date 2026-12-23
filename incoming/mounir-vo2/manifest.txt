@@ -1,0 +1,5 @@
+r1.wav 147.88 Schedar 2
+# single speaker, one speech block, Gemini 3.8 Flash TTS; style: Egyptian Arabic Cairo male documentary narrator, warm/low/close-mic/nostalgic, tender, wonder at boat, dignified end, small smile last line.
+# try 1 (138.82 s) rejected: it spoke "short pause" aloud twice (after the boat line and the Nubian-song line).
+# try 2 kept. Check: Gemini transcript of the WAV matches the full script; no pause tags spoken; no singing; years 54 / 77 / 81 / 2002 / 2004 / 2011 / 2021 / 21 Dec 2026 / 72 correct; ends cleanly on the last word at ~2:28.
+# WAV header byte rate says 96000 (AI Studio quirk); real format 24 kHz mono 16-bit, so duration = data size / 48000 = 147.88 s.
