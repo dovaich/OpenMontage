@@ -1,0 +1,7 @@
+﻿m1_nile.mp3 90.17 lyria-3.5 2
+m2_celebration.mp3 93.91 lyria-3.5 2
+
+Notes (AI Studio Generate music, Lyria 3.5 picked explicitly, brief prompts verbatim; durations from the browser audio element). Both takes of each track were judged by Gemini (AI Studio chat) for vocals, trap/808/EDM, resemblance to known songs and fit.
+- m1_nile: take 2 of 2 chosen, 9/10. Slow, nostalgic, bittersweet and serene: ney flute opens and carries the melody from ~0:38, oud, harp/lyre-like plucked arpeggios, soft frame drum + light shaker, warm bass, string pads, faint bell accents. No vocals, no beat, no known-song resemblance. (Take 1, 8/10: busier middle groove and a wordless choir-like pad 0:38-1:25.)
+- m2_celebration: take 2 of 2 chosen, 9/10. Joyful, warm, festive groove: frame drums + hand claps, electric bass, Rhodes, clean electric guitar, sax clearly answering oud phrases, brass swells. No vocals, no trap/808/EDM, no known-song resemblance (generic 80s Egyptian jazz-fusion feel). (Take 1, 8/10: a short male shout "Ya!" at 0:56.)
+All 4 takes are kept on the laptop (not pushed): incoming/mounir-music/takes/.
