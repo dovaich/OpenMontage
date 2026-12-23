@@ -1,0 +1,4 @@
+r1.wav 47.89 Schedar+Iapetus 1
+# note: AI Studio's dialog editor alternates Speaker 1/2 per block and has no per-block speaker switch, so the back-to-back narrator blocks were merged (3+4, 6+7) with the exact same text and combined styles: 6 blocks N/M/N/M/N/M.
+# check: Gemini transcript of the WAV matches the script fully; "long pause" not spoken; numbers 8 / 9 / the ninth correct; ends cleanly after the final shout.
+# WAV header byte rate says 96000 (AI Studio quirk, same as earlier batches); real format 24 kHz mono 16-bit, so the duration is data size / 48000 = 47.89 s.
