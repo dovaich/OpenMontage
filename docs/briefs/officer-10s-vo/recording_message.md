@@ -13,14 +13,14 @@ TEXT (same for both):
 كل القوات تسمعني. الهدف قدامي. [short pause] محدش يتحرك... غير بإشارتي. [short pause] أيوه يا ماما؟ [short pause] حاضر... عيش وجبنة، ومش هتأخر.
 
 ==================================================
-RECORDING 1: Alnilam
+RECORDING 1: Rasalgethi
 ==================================================
-Voice: Alnilam. Style and Text as above.
+Voice: Rasalgethi. Style and Text as above.
 
 ==================================================
 RECORDING 2: Iapetus
 ==================================================
 Voice: Iapetus. Style and Text as above.
 
-After recording: save as incoming/officer-10s-vo/r1.wav (Alnilam), r2.wav (Iapetus). Write manifest.txt, one line per file: `r<n>.wav <duration s> <voice>`.
+After recording: save as incoming/officer-10s-vo/r1.wav (Rasalgethi), r2.wav (Iapetus). Write manifest.txt, one line per file: `r<n>.wav <duration s> <voice>`.
 Set queue/officer-10s-vo.status to `recorded`, commit and push to ccr-3b18907e-5bki3m.
