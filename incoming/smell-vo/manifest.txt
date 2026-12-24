@@ -1,0 +1,4 @@
+﻿r1.wav 75.32 Schedar 1
+# single speaker, one speech block, Gemini 3.8 Flash TTS; style: Egyptian Arabic Cairo male narrator, low/close-mic/uneasy 3 AM secret, suspense to "ومش عايزنا نعرف؟", calm scientists' part, quiet dread, whispered last word.
+# try 1 kept. Check: Gemini transcript of the WAV matches the full script (all 14 lines); no pause tags spoken; numbers 28 / 15 m / 5 floors / 3 years correct; speech energy starts at 0.10 s (no leading silence/breath); ends cleanly on "سمعتها؟" at ~75.0 s.
+# Real format 24 kHz mono 16-bit; duration = data size / 48000 = 75.32 s.
