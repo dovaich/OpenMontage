@@ -1,0 +1,4 @@
+﻿r1.wav 118.26 Schedar 1
+# single speaker, one speech block, Gemini 3.8 Flash TTS; style: Egyptian Arabic Cairo male old storyteller, low/close-mic, SLOW unhurried bedtime pace, quiet dread; softer sad wife lines, calm certain prince lines, game rounds slower and heavier, whispered last question.
+# try 1 kept. Check: Gemini transcript of the WAV matches the full script (all 26 lines, nothing cut); no pause tags spoken; names heard as Kha-em-Waset and Tahoot; speech starts at 0.0 s (no leading silence/breath); 21 pauses of 0.8-1.5 s at the tags; ends cleanly on "تفتحه؟".
+# Real format 24 kHz mono 16-bit; duration = data size / 48000 = 118.26 s.
