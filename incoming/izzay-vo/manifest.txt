@@ -1,0 +1,4 @@
+r1.wav 67.13 Schedar 3
+# single speaker, one speech block, Gemini 3.8 Flash TTS; style: Egyptian Arabic Cairo male, low/warm/close-mic, very slow intimate nostalgic storyteller, slight lift in the square part, dry smile on the phone call, soft last question.
+# try 3 kept (try 1 = 54.8 s, too short; try 2 = 60.1 s, short pauses). Check: Gemini transcript of the WAV matches the full script (all 20 lines, nothing cut); no pause tags spoken; names heard as izzAY, muNEER, il-muhandisEEN; speech starts at 0.01 s; ~30 pauses of 0.6-1.6 s at the tags; ends cleanly on "إزاي؟".
+# Real format 24 kHz mono 16-bit; duration = data size / 48000 = 67.13 s.
