@@ -1,0 +1,4 @@
+r1.wav 70.31 Schedar 1
+# single speaker, one speech block, Gemini 3.8 Flash TTS; style: Egyptian Arabic Cairo male, low/close-mic, gripping and intimate, never theatrical, tighter than a slow documentary; whispered palace part, flat cold "مدبوح", slow betrayal line, quiet last question; name pronunciations from the brief in the style prompt.
+# try 1 kept: 70.31 s (target 52-72). Speech starts at 0.00 s, ends 70.28 s; 33 pauses of 0.40-1.16 s (18 pause tags + ellipses), no long gaps. Not transcribed here (per brief); text check to be done on the builder side.
+# Real format 24 kHz mono 16-bit.
