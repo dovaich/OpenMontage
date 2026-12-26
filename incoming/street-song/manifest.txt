@@ -1,0 +1,12 @@
+v1.mp3 84.0 aistudio-generate-music lyria-4
+v2.mp3 84.2 aistudio-generate-music lyria-4
+v3.mp3 84.0 aistudio-generate-music lyria-4
+
+All 3 takes: Google AI Studio > Generate music, Lyria 4 picked explicitly (model=lyria-4), song_guide.mp3 ATTACHED as the audio reference each time (shown as "Audio attachment 1, 83.8 s"). The prompt and lyrics were pasted exactly as in the brief (there is no separate lyrics box). Each take was made in a fresh session. AI Studio titled the song "Ya Tareeq". The files are the original mp3s from AI Studio (it offers no wav).
+Note: AI Studio showed the warning "Uploads with vocals are not allowed. Only instrumental audio is supported" when the guide was attached, but it still accepted the reference and generated with it.
+
+I (Claude) could not listen. Gemini (AI Studio chat, Gemini Hydrogen, thinking High) listened to the guide plus all 3 takes and reported:
+- v1 (7/10, Gemini's pick): exact lyrics, nothing missing or added; "قال لي" said the Egyptian way ('alli). Follows the clarinet melody, tempo, key and section timing closely (verse 0:09, chorus 0:27, chorus 0:55). Clear male voice. Faint backing "ah" in the second chorus around 1:04.
+- v2 (5/10): same melody and structure, but adds vowels in both choruses: "يا طريقي" (taree'i) and "أنا لسه و بغني" (an extra "o" before baghanni). Male voice is a little thin and nasal.
+- v3 (6/10): follows melody and structure closely, but says "لسه" as "lessou" (لسو) in the verse (0:23) and both choruses. A harmonised group backing vocal joins the male lead on the second line of each chorus.
+Timings Gemini heard in all 3: verse lines 0:09/0:13/0:18/0:22, chorus 0:27-0:45, interlude, chorus 0:55-1:13, outro.
