@@ -1,0 +1,37 @@
+r1.mp3 134 flowmusic.app lyria-4 5
+r2.mp3 135 flowmusic.app lyria-4 5
+r3.mp3 135 flowmusic.app lyria-4 0
+r4.mp3 134 flowmusic.app lyria-4 0
+
+Site: Google Flow Music (www.flowmusic.app), web UI, signed in with the user's Google account (existing PLUS plan, nothing bought, nothing published).
+Model: Flow Music has no model picker; its landing page says it runs Lyria 4, so "lyria-4" is assumed (same as nafas-song).
+Credits: 10515 before, 10505 after = 10 for the whole batch (limit 50). Per-take split assumed: r1 5, r2 5, r3+r4 0
+  (r3 and r4 came as ONE "Which do you prefer?" A/B pair; the card said "No credits used". The 10 total is what the menu shows.)
+Each generation ran in its own NEW side chat. The prompt and lyrics were pasted exactly as in the brief.
+  r1, r2: one line added in front: "Make this song now, one version, with exactly these lyrics." No attachment.
+  r3, r4: NO REFERENCE ATTACHED, see below. Line in front: "Make it heavy and explosive. Make this song now, one version, with exactly these lyrics."
+
+!! mood_ref.mp3 could NOT be used: Flow Music refused the upload with "Can't upload this audio. This audio might violate our
+   prohibited use policy and can't be uploaded to Google Flow Music." I did not try to get around that filter (no re-encoding or trimming).
+   So r3 and r4 are text-only takes, like r1/r2. If you want the reference, it has to be done some other way.
+   r3 = first take of the A/B pair (2:15), r4 = second take (2:14). I did not pick either take in Flow Music's A/B card.
+
+Files: original Flow Music MP3 downloads, 128 kbps. Flow titles: r1 "Radd Alayya", r2 "رد عليا" (Passionate Arabic rock),
+  r3 and r4 "رد عليا" (Heavy Arabic rock). Visibility left at the default (link only).
+
+Gemini listening check (AI Studio chat, Gemini Hydrogen / gemini-4-hydrogen, temporary chat, the 4 mp3s uploaded in order r1..r4).
+Summary of what it heard (its opinion; I (Claude) could not listen myself):
+
+All 4 share: "السين" sounds like "السن" (es-sen, not es-seen); "ميوت" sung as "مايوت"; "هزعّق" sounds like "هسأل/هزعل";
+  "وأدخل" sounds like "وتخل". No take sounded like a known song, and none has a really raw, raspy lead vocal.
+r1: also 00:40/01:20 "حد" sounds like "حدّي" (a bit Levantine/unnatural, again at 01:55); 01:00 "بلوك" muffled ("بلو/بلوم").
+    Rock: partly (distorted guitars and solo, but polished pop production, drums sound programmed). Energy 6/10.
+    Chorus explodes: partly (backing shouts of "رد", melody lifts, lead stays clean).
+r2: Cairene apart from the loanwords. Rock: NO, soft Arabic synth-pop with a mild guitar solo. Energy 4/10.
+    Chorus explodes: no, smooth and held back, weak crowd "رد".
+r3: Cairene apart from the loanwords; awkward instrumental gap around 00:38-00:44 before the second half of the chorus.
+    Rock: partly (distorted riffs and a solid solo, pop-rock shine). Energy 6/10. Chorus explodes: partly (call-and-response, no gritty shouting).
+r4: natural Cairene accent apart from the loanwords. Rock: partly, the closest to rock (heavier guitar chugs, driving drums, strong solo,
+    vocal still pop). Energy 7/10. Chorus explodes: partly (tighter, strongest gang vocals on "رد").
+Gemini's ranking: 1. r4 (tightest, heaviest, cleanest Cairene)  2. r1 (good energy and solo, the "حدّي" slip)
+  3. r3 (thinner mix, awkward pause in the chorus)  4. r2 (too soft and pop).
