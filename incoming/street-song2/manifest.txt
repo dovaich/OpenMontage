@@ -1,0 +1,11 @@
+v4.mp3 83.9 aistudio-generate-music lyria-4
+v5.mp3 84.5 aistudio-generate-music lyria-4
+v6.mp3 83.9 aistudio-generate-music lyria-4
+
+All 3 takes: Google AI Studio > Generate music, Lyria 4 (model=lyria-4), each in a NEW session (fresh page load, no old chat).
+song_guide.mp3 ATTACHED as the audio reference every time (shown as "Audio attachment 1, 83.8 s"; AI Studio renames the upload).
+The prompt and lyrics were pasted exactly as in docs/briefs/street-song2/recording_message.md (the deliberate spelling kept; there is no separate lyrics box).
+AI Studio again warned "Uploads with vocals are not allowed. Only instrumental audio is supported" but accepted the reference and generated with it.
+The files are the original mp3s from AI Studio (it offers no wav). AI Studio titled the takes "يا طريء" (v4) and "صوتي يوصّلني" (v5, v6).
+Durations: v6 from the player (83.904 s); v4 and v5 estimated from file size (the players showed 1:23 and 1:24).
+I (Claude) could not listen to the takes, so pronunciation and melody are not checked.
