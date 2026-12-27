@@ -1,0 +1,25 @@
+n1.mp3 120 flowmusic.app lyria-4 5
+n2.mp3 120 flowmusic.app lyria-4 5
+n3.mp3 120 flowmusic.app lyria-4 5
+
+Site: Google Flow Music (www.flowmusic.app), web UI, signed in with the user's Google account (existing PLUS plan, nothing bought).
+Model: Flow Music offers no model picker; its landing page says it runs Lyria 4, so "lyria-4" is assumed.
+Credits: 10530 before, 10515 after = 15 for all 3 takes. Per-take cost assumed equal (5 each). Well under the 100 limit.
+Each take was made in its own chat (the main Producer chat, then two NEW side chats), with the same prompt and lyrics pasted
+exactly as in docs/briefs/nafas-song/recording_message.md (deliberate spelling kept). Only one line was added in front:
+"Make this song now, one version, with exactly these lyrics." NO audio reference was attached.
+Files: the original MP3 downloads (Flow Music also offers M4A and WAV; MP3 was taken to match the file names). Windows reports 2:00, 128 kbps for each.
+Flow Music titles: n1 "لسه فيّا نفس", n2 "Lessa Fiyya Nafas", n3 "Lissa Feyya Nafas". Visibility left at the default (link only); nothing was made public.
+
+Gemini listening check (AI Studio chat, Gemini Hydrogen / gemini-4-hydrogen, temporary chat, the 3 mp3s uploaded in order n1, n2, n3).
+Summary of what it heard (its opinion; I (Claude) could not listen myself):
+
+n1: "آلولي" sounds like "إلولي"; "ألت لأ" sounds like "إليتلي لا"; "حلمه" sung as "حلم" in every chorus;
+    "بخبّط" loses the final t; "يسأّف" sung as "يسأل". ق is a glottal stop throughout (Cairene), the opening sounds a bit garbled.
+    Energy 6/10. No known-song match (generic Egyptian pop/shaabi).
+n2: "آلولي" sounds like "اللولي"; "ألت لأ" a little slurred ("إليت لأ"); "حلمه" sung as "حلم" in every chorus; "يسأّف" sung as "يسأل".
+    Cairene throughout, only the opening sounds slightly off. Energy 5/10. No known-song match.
+n3: "آلولي" sounds like "اللولي"; "ألت لأ" sung as "إليت ليلة"; "وأعاند" loses the final d ("وأعاين"); "حلمه" sung as "حلم"; "يسأّف" sung as "يسأل".
+    Glottal stops kept, the opening lines sound slurred. Energy 7/10. No known-song match.
+Gemini's pick: n2 for the clearest words; n3 has the most drive.
+All 3 share the same problems: "حلمه" becomes "حلم", and "يسأّف" becomes "يسأل".
