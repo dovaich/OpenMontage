@@ -1,0 +1,55 @@
+s1.mp3 134 flowmusic.app lyria-4 5   FROM r4 (Remix of r4, side chat "Raw Cairo Rock")
+s2.mp3 135 flowmusic.app lyria-4 5   FROM r4 (second Remix of r4, same side chat)
+s3.mp3 135 flowmusic.app lyria-4 5   FROM TEXT (new side chat)
+s4.mp3 135 flowmusic.app lyria-4 5   FROM TEXT (another new side chat)
+best_vocals.mp3 135 flowmusic.app stems-of-s3 1   (vocals stem of s3)
+best_music.mp3  135 flowmusic.app stems-of-s3 0   (bass + drums + other stems of s3 mixed = instrumental)
+
+Site: Google Flow Music (www.flowmusic.app), web UI, signed in with the user's Google account (existing PLUS plan).
+  Nothing bought, no trial, nothing published (visibility left at the default "Link only"). The "Grant access to your
+  Google One subscription" banner was ignored. No API.
+Model: Flow Music has no model picker; "lyria-4" is assumed as in rod-song / nafas-song.
+Credits: 10505 before, 10485 after the 4 songs (= 5 each), 10484 after the stems download (= 1). Total 21 (limit 50).
+
+How it was made:
+  s1, s2: Flow Music CAN work from r4. In the library, r4 (2:14, "Heavy Arabic rock", the r3/r4 pair's second take) ->
+    right-click -> "Remix". That attaches r4 as a "Remix" chip in the prompt box. The brief's first line
+    "Keep this song's music, melody, tempo and structure. Re-sing it with a completely different lead singer and these updated lyrics."
+    + the prompt + the lyrics were pasted exactly. Each result is labelled "Remixed from رد عليا" in Flow.
+    s2 = the same request sent again in the same side chat with r4 re-attached via Remix.
+    (Flow's other options were "Open in editor" (beta), "Split stems", "Trim"; there is no separate "replace vocals" tool.)
+  s3, s4: each in its own new side chat, no attachment, first line "Make this song now, one version, with exactly these lyrics."
+    + the prompt + lyrics. Flow titles: s3 "رد عليا" (Raw Egyptian rock), s4 "Rodd Alayya" (Raw Egyptian rock).
+  Every request gave exactly one song (no A/B pair this time).
+Files: original Flow Music MP3 downloads, 128 kbps.
+Stems: Download -> "As stems" on s3 (Gemini's best) gave a zip of 4 m4a stems (vocals, bass, drums, other).
+  Converted with Blender 3.6's audio module (no ffmpeg on this laptop): best_vocals.mp3 = vocals; best_music.mp3 = bass+drums+other
+  mixed at equal gain, 192 kbps. It cost 1 credit, not 0.
+
+Gemini listening check (AI Studio chat, Gemini Hydrogen / gemini-4-hydrogen, Temporary chat, the 5 mp3s uploaded in order
+r4, s1, s2, s3, s4 and named by order in the prompt). This is Gemini's opinion; I (Claude) could not listen myself.
+NOTE: r4 was sung with the OLD rod-song lyrics ("seen", "mute", "هكسر باب وأدخل"), so its "wrong words" below are only
+differences from the new lyrics, not mistakes.
+
+r4 (reference): sounds like AI (smooth, auto-tuned, layered). Hoarseness 3/10. Screams: no (clean doubled pop singing). Energy 6/10.
+  Resembles: none (generic Egyptian pop-rock).
+s1 (from r4): sounds like AI (auto-tuned metallic sheen, flat robotic consonants). Hoarseness 3/10. Screams: no (clean lead, shouted
+  backing "رد"). Same tune as r4: YES, same melody and structure. Problem: 0:38-0:46 "هصرخ" cuts off into an instrumental gap, then restarts.
+  "سكتوني" slightly robotic at 1:00. Non-Cairene: none. Energy 6/10. Resembles: none.
+s2 (from r4): hybrid, leaning AI (warmer chest tone, closer to human, but phrasing/garbled syllables give it away). Hoarseness 4/10.
+  Screams: partly (pushed vocal + shouted "رد", no real rock scream). Same tune as r4: YES. Wrong words: 0:45-0:47
+  "هجري لحد ما أوصل" garbled into something like "هاجم مش أي أوصل". Non-Cairene: none. Energy 6/10. Resembles: none.
+s3 (text): mostly AI (real rock grit, but phasy vocal fry and flattened vowels). Hoarseness 6/10. Screams: partly (belted rock push
+  with rasp, softened by clean doubling). Same tune as r4: NO (different melody, heavier arrangement). Unclear: 0:57 "هكسره" slightly
+  slurred. Non-Cairene: minor vowel flattening on "رسالتي" at 0:16. Energy 7/10. Resembles: loosely Cairokee-style, heavier.
+s4 (text): sounds like AI (polished, uniform pop-rock, no breath or strain). Hoarseness 3/10. Screams: no (clean layered singing over
+  heavy guitars). Same tune as r4: NO. Wrong words: none. Non-Cairene: slightly crisp/Levantine-leaning "أكتبلك" (0:19) and
+  "وتعدّي" (0:21). Energy 7/10. Resembles: loosely Cairokee / modern Egyptian pop-rock.
+
+Gemini's ranking for the goal (raw hoarse screaming human voice):
+  1. s3 - the only take with heavy rock AND a really raspy, gritty lead (still AI artifacts)
+  2. s4 - strong guitars and energy, but a clean pop-rock voice, no hoarseness or screaming
+  3. s2 - keeps r4's tune, a little more human than s1, but not heavy, no real scream, garbled line at 0:45
+  4. s1 - keeps r4's tune but clean auto-tuned voice, and a jarring vocal cut at 0:38
+Bottom line: remixing r4 keeps its tune but Flow barely changes the singer; none of the 4 really screams. If the r4 tune matters most,
+s2 is the best of the two remixes; if the raw voice matters most, s3 (new tune).
