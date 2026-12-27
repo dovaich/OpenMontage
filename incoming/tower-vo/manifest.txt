@@ -1,0 +1,5 @@
+r1.wav 83.67 Schedar 3
+# single speaker, one speech block, Gemini 3.8 Flash TTS; style: Egyptian Arabic Cairo male, low/warm/close-mic, hidden smile, café spy story, calm unhurried pace, first sentence a bit quicker, dry humour on the ten dollars, "استنى" leans in, quiet personal last question; name pronunciations from the brief in the style prompt.
+# tries 1 and 2 were 72.4 s and 72.9 s (right at the bottom of 72-100, felt quick); try 3 added "Speak SLOWLY ... long relaxed breaths at every pause" to the style -> 83.67 s, kept as the calmest.
+# Speech starts at 0.02 s, ends 83.50 s; 36 pauses of 0.42-1.20 s, evenly spread, no long gaps. Not transcribed here (per brief); text check to be done on the builder side.
+# Real format 24 kHz mono 16-bit.
