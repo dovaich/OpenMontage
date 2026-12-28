@@ -1,9 +1,0 @@
-tram-vo NOT recorded (status left at "record").
-
-Reason: the Claude in Chrome extension never connected to this claude -p session (2026-12-28, ~03:10).
-- tabs_context_mcp / navigate / list_connected_browsers all said "Browser extension is not connected", repeated over about 2 minutes.
-- Chrome was already running (main process started 2026-12-27 01:20). I also launched it with --profile-directory="Profile 1". It still didn't connect.
-- There's no fallback: no .env and no GEMINI_API_KEY on the laptop, so tools/audio/gemini_tts.py can't be used.
-
-Fix: open Chrome Profile 1 on the laptop and check that the Claude extension is signed in to claude.ai and shows as connected.
-Restarting Chrome may help. Then push any new commit to the branch (or delete this file) so watcher.ps1 starts a new session.
