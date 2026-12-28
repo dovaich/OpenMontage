@@ -1,0 +1,4 @@
+r1.wav 62.34 Schedar 1
+r2.wav 24.55 Algieba 1
+r3.wav 11.99 Zubenelgenubi 3
+r4.wav 5.46 Algenib 1
