@@ -1,0 +1,7 @@
+r1.wav 17.12 Kore 1
+r2.wav 9.44 Kore 1
+r3.wav 20.64 Orus 1
+r4.wav 33.17 Orus 1
+r5.wav 22.40 Puck 1
+r6.wav 16.85 Aoede 2
+r7.wav 11.09 Algieba 1
