@@ -1,0 +1,15 @@
+BLOCKED (partial): AI Studio daily quota for Gemini 3.8 Flash TTS ran out on 2026-12-30 at 02:19 (laptop time).
+Message: "Quota exceeded: you have reached the daily limit of requests for this model (resets in 7 hours, 41 minutes)".
+The quota resets at about 2026-12-30 10:00 laptop time.
+
+Done (r1-r8, in this folder; see manifest_partial.txt): r1 r2 r3 r4 r5 r6 r7 r8.
+Still missing: r9 (Puck), r10 (Algieba), r11 (Leda).
+I did not switch to another TTS model, because the brief names Gemini 3.8 Flash TTS and the voices should match.
+
+Notes for the next run / cloud builder:
+- Only r9, r10 and r11 need recording. Keep r1-r8 and don't redo them.
+- r8 has one 8-second silence after line 1 (the [long pause]). Everything else seems fine; trim it on your side.
+  A retry was blocked by the quota.
+- r4 is 4.6 s (the bottom of its 4-19 s range). A second try came out the same length but lost the pauses, so I kept the first.
+- No manifest.txt yet on purpose: watcher.ps1 sets the status to "recorded" when it sees manifest.txt.
+  Write manifest.txt (all 11 lines) only after r9-r11 exist.

@@ -1,3 +1,7 @@
+> NOTE (local session, 2026-12-30 02:20): r1–r8 are ALREADY recorded in incoming/ramadan-long-4-vo/ (see manifest_partial.txt).
+> Record ONLY r9, r10, r11, then write the full manifest.txt (r1–r8 lines from manifest_partial.txt + the new three), delete BLOCKED.txt and
+> manifest_partial.txt, and set the status to recorded. The AI Studio daily TTS quota ran out; it resets about 2026-12-30 10:00 laptop time.
+
 Open Google AI Studio → Generate speech (TTS). Model: Gemini 3.8 Flash TTS.
 11 separate single-speaker takes for a LONG family comedy episode (Cairo, Ramadan). One WAV per take.
 Leave "[long pause]" / "[short pause]" tags as written (do NOT read them aloud). Don't edit the text. No silence or breath at the beginning.
