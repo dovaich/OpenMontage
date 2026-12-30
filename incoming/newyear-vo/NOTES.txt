@@ -1,0 +1,7 @@
+﻿Notes (local recorder, 2026-12-30 14:27):
+- Model Gemini 3.8 Flash TTS, one single-speaker block per take, text exactly as in the brief, style prompt from the brief.
+- Checked each WAV for duration, leading silence and pause gaps (no audio playback/transcription in the browser).
+- r3 is under its 12-35 s range in all 3 tries (9.2, 9.8, 8.5 s): the text is just very short. r3.wav (try 3, 8.5 s) has the cleanest pause pattern
+  (4 gaps matching the 4 tags). r3_alt.wav (try 2, 9.8 s) is a slower alternative; pick whichever sounds better.
+- n2 try 1 was 32.6 s (under 35), so it was redone with a slower style: n2.wav is 39.4 s.
+- r2 shows 7 clear gaps for 8 tags (one short pause is under 0.4 s); length 17.5 s is in range.

@@ -1,0 +1,6 @@
+﻿r1.wav 22.96 Zubenelgenubi 1
+r2.wav 17.51 Laomedeia 1
+r3.wav 8.50 Fenrir 3
+r4.wav 10.43 Enceladus 1
+n1.wav 27.98 Charon 1
+n2.wav 39.41 Charon 2
