@@ -1,0 +1,5 @@
+r1.wav 48.23 Algenib 1
+r2.wav 49.91 Algenib 1
+r3.wav 15.32 Iapetus 1
+r4.wav 7.16 Sulafat 1
+r5.wav 5.50 Alnilam 1
