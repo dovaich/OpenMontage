@@ -13,3 +13,4 @@ Notes for the next run / cloud builder:
 - r4 is 4.6 s (the bottom of its 4-19 s range). A second try came out the same length but lost the pauses, so I kept the first.
 - No manifest.txt yet on purpose: watcher.ps1 sets the status to "recorded" when it sees manifest.txt.
   Write manifest.txt (all 11 lines) only after r9-r11 exist.
+- 2026-12-30 02:31: watcher started another session. It was still before the ~10:00 quota reset, so nothing new was recorded. r9-r11 still pending.
