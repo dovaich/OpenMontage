@@ -18,12 +18,12 @@ Text:
 مغامرات، وكوميديا، وبون بون. [short pause] وأبجد، وعلوم، وأفلام.
 
 === n2.wav — NARRATOR part 2, voice: Achird (35 to 80 seconds)
-Style: the same man, same voice. Line 1 is playful, then stops. Line 2 is quiet, almost a secret. Line 3 is sad but simple. Line 4: he quotes a line slowly in formal Arabic, then a bitter little smile on the last word. Line 5 is the heart: slow, tender, honest, not theatrical. Line 6 is a direct, warm question to the viewer.
+Style: the same man, same voice. Line 1 is playful, then stops. Line 2 is quiet, almost a secret. Line 3 is sad but simple. Line 4 is slow, with a bitter little smile on the last word. Line 5 is the heart: slow, tender, honest, not theatrical. Line 6 is a direct, warm question to the viewer.
 Text:
 عدّيتهم؟ [short pause] دول تسعة. [long pause]
 العاشر... [short pause] كان كوكب تاريخ. [long pause]
 سنة ألفين وتلتاشر، القناة غيّرت شكلها، وشالوه. [short pause] علوم رجع. [short pause] وأفلام رجع. [short pause] وهو... لأ. [long pause]
-وأغنيته كانت بتقول: [short pause] مَن منّا ينسى التاريخ؟ [long pause] كلنا. [long pause]
+كوكب كامل، شغلته يفكّرنا باللي فات... [short pause] ونسيناه. [long pause]
 إحنا كبرنا، والشنطة بقت شنطة شغل. [short pause] بس أول ما الأغنية تشتغل... [short pause] بترجع تقعد على الأرض. [long pause]
 إنت كنت من أنهي كوكب؟
 
