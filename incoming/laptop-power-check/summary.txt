@@ -1,0 +1,47 @@
+﻿LAPTOP POWER CHECK - summary (read-only, last 14 days, checked 2027-01-01)
+
+STOPS FOUND: 5, all the same type = sudden power loss (no clean shutdown, no sleep, no hibernate,
+no blue screen, no Windows Update restart).
+  last sign of life           -> next boot
+  2026-12-17 07:23            -> 2026-12-18 15:48
+  2026-12-26 09:50            -> 2026-12-27 01:04
+  2026-12-29 00:25            -> 2026-12-29 13:35
+  2026-12-30 08:56            -> 2026-12-30 13:39
+  2026-12-30 23:00            -> 2027-01-01 00:23
+Clean shutdowns (6006 / User32 1074): 0. Sleep/resume (42, 107, Power-Troubleshooter 1): 0.
+Blue screens (BugCheck 1001, minidumps): 0. WHEA hardware errors: 0. Thermal events: 0. Disk errors 7/51/153(disk): 0.
+
+MOST LIKELY CAUSE (about 90% sure): the laptop has NO working battery, so it runs on the charger only.
+Any power cut, loose charger plug or socket, or charger fault switches it off instantly.
+Evidence:
+  - Kernel-Power 41 x5, every one with BugcheckCode=0, PowerButtonTimestamp=0, SleepInProgress=0
+    (= power vanished; not a crash, not the power button, not sleep), each paired with EventLog 6008.
+  - Windows sees no battery: Win32_Battery count = 0, battery report says "No batteries are currently installed",
+    Kernel-Power 521 "active battery count change" at each boot.
+  - Nothing unusual logged in the minutes before each stop (only routine service events), no WHEA, no heat events.
+  - The machine stays off for hours until someone powers it on again (fits a mains cut / unplugged charger).
+Less likely: faulty charger/DC jack (would look identical in the logs), or overheating cut-off by the hardware
+(cannot rule out fully: temperature reading needs admin; CPU load was high, 50-100%, during this check).
+
+POWER SETTINGS (active plan: High performance)
+  Sleep after: never (plugged in), never (battery). Hibernate after: never / never.
+  Lid and power-button actions: not exposed in this plan (hidden), could not read.
+  Critical battery action: hibernate at 5%. Low battery: 10%, no action. Screen off: 15 min plugged, 10 min battery.
+  Sleep states available: S3, Hibernate, Hybrid sleep, Fast startup.
+  So Windows itself is NOT set to sleep or turn off.
+
+BATTERY HEALTH: no battery detected now. Last recorded (around May 2025): full charge 21,697 mWh
+of 41,440 mWh design = about 52%. It has not been seen by Windows since then. Cycle count: not available.
+
+TEMPERATURE: not available (thermal zone reading needs admin rights).
+DISK: system drive about 17 GB free (low-ish, not a cause).
+SCHEDULED SHUTDOWN: no scheduled task calls shutdown.exe. Windows Update: active hours 08-17, no restart pending.
+
+SUGGESTED FIX (steps for the owner to approve - nothing was changed):
+  1. Check the battery: is it fitted and connected? If it is dead (it was at ~52% health in 2025 and is no longer
+     detected), replace it with the correct model. With a working battery, power cuts will not switch the laptop off.
+  2. Until then, use a small UPS, or at least make sure the charger plug, cable and the laptop's charging socket
+     are firm (wiggle test while running; replace the charger if the light flickers).
+  3. Keep vents clean and the laptop on a hard surface (CPU load is often high); check temperatures with an
+     admin tool if stops continue on a good battery.
+  4. Optional: free some space on the system drive.
