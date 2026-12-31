@@ -1,0 +1,4 @@
+﻿n1.wav 39.02 Achird 2
+n2.wav 41.84 Achird 2
+m1.wav 8.60 Autonoe 3
+k1.wav 8.46 Leda 3

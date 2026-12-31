@@ -1,0 +1,7 @@
+﻿Notes (local recorder, 2027-01-01 00:42):
+- Model Gemini 3.8 Flash TTS, one single-speaker block per take, text exactly as in the brief, style prompt from the brief.
+- Checked each WAV for length, leading silence and pause gaps (no playback/transcription in the browser).
+- n1 try 1 was 34.7 s and n2 try 1 was 34.2 s (under 35), so I redid both with "slow, relaxed pace" added to the style.
+- m1 tries 1 and 2 were 7.8 s and 7.1 s (under 8). Try 3, with a slower, drawn-out style, is 8.6 s.
+- k1 try 1 got "Connection interrupted" and made no audio. Try 2 was 6.9 s. Try 3 is 8.5 s.
+- Every final take starts with no leading silence (<=0.02 s). Its pause count matches or exceeds its tag count.
