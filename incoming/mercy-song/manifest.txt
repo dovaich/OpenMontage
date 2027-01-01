@@ -1,0 +1,80 @@
+m1.mp3 198.0 flowmusic.app lyria-4 5
+m2.mp3 198.5 flowmusic.app lyria-4 5
+m3.mp3 200.1 flowmusic.app lyria-4 5
+m1_vocals.m4a 197.9 flowmusic.app stems-of-m1 1   (the 1 credit covers all 4 m1 stems)
+m1_bass.m4a   197.9 flowmusic.app stems-of-m1 0
+m1_drums.m4a  197.9 flowmusic.app stems-of-m1 0
+m1_other.m4a  197.9 flowmusic.app stems-of-m1 0
+m2_vocals.m4a 198.4 flowmusic.app stems-of-m2 1   (the 1 credit covers all 4 m2 stems)
+m2_bass.m4a   198.4 flowmusic.app stems-of-m2 0
+m2_drums.m4a  198.4 flowmusic.app stems-of-m2 0
+m2_other.m4a  198.4 flowmusic.app stems-of-m2 0
+m3_vocals.m4a 200.1 flowmusic.app stems-of-m3 1   (the 1 credit covers all 4 m3 stems)
+m3_bass.m4a   200.1 flowmusic.app stems-of-m3 0
+m3_drums.m4a  200.1 flowmusic.app stems-of-m3 0
+m3_other.m4a  200.1 flowmusic.app stems-of-m3 0
+
+Site: Google Flow Music (www.flowmusic.app), web UI, the user's Google account (existing PLUS plan).
+  Nothing bought, no trial, nothing published (visibility left at the default "Link only"). The "Grant access to your
+  Google One subscription" banner was ignored. No API. The old "Keep this Cairo electro-funk remix?" offer in the main chat
+  was left untouched (it is in the old tab, not touched in this run).
+Model: Flow Music has no model picker. "lyria-4" is assumed, as in the earlier batches.
+Credits: 10512 before, 10496 after = 16 in total (limit 50). Expected 18 (3 x 5 + 3 x 1 for the stems); the per-item
+  split above is estimated from the earlier batches, only the total was read (the last stems charge may show up later).
+Durations: from the Windows file properties (System.Media.Duration).
+
+How it was made: m1, m2, m3 each in its own NEW side chat, in a NEW tab, text only, no attachment. Pasted text = the
+  brief's first line "Make this song now, one version, with exactly these lyrics." + the prompt + the lyrics, exactly as
+  in the brief. Every request gave exactly ONE song (no A/B pair). Flow titles: m1 "Sans Pitié" (3:17, Dramatic French R&B),
+  m2 "Sans Pitié" (3:18, Dramatic French R&B), m3 "Sans Pitié" (3:20, Dark French R&B).
+  Side chats were auto-named "French Oriental R&B" (m1), "French Oriental R&B" (m2), "Oriental French R&B" (m3).
+Files: the original Flow Music MP3 downloads (128 kbps). Stems: Download -> "As stems" on each take = zip of 4 m4a files
+  (vocals, bass, drums, other), renamed to mN_<stem>.m4a, nothing converted.
+
+Gemini listening check (AI Studio chat, Gemini Hydrogen / gemini-4-hydrogen, Thinking High, Temporary chat; m1, m2, m3
+uploaded in that order (token counts 5973 / 5989 / 6041 match the durations) and named by order in the prompt, together
+with the lyrics). This is Gemini's opinion; I (Claude) could not listen myself.
+
+Overall: NONE of the 3 takes follows the vocal brief. All have heavy autotune, reverb, doubled/stacked leads and
+  harmonies, and go well above G3, with falsetto / female-sounding upper harmonies.
+
+m1: Single voice: NO. Verses mostly one autotuned male lead, but backing echoes at 0:20-0:29 ("down", "amis", "merci"),
+      pre-choruses doubled and stacked (0:30-0:49, 1:31-1:50), choruses doubled with group "Oh-oh" (0:50-1:10,
+      1:51-2:11, 2:32-2:53), echoes on "que j'ai apprise"/"belles surprises" (1:14-1:20), bridge second half stacked
+      (2:22-2:31), outro vocal chops (2:54-3:07).
+    Falsetto / female-like: upper harmonies 0:40-0:49, 1:41-1:50, 2:22-2:31; chopped high ad-libs "Sans pitié" 2:57,
+      "No mercy" 3:03.
+    Words: very faithful. "l'ombre" slightly swallowed (0:13); added background repeats (1:14-1:20); "results talk"
+      sounds like "results stock" (1:21-1:23).
+    French: very natural, idiomatic; only minor clipped endings ("l'ombre" 0:13, "haute" 0:18). English: clear but
+      French-accented ("heart/crown", "thought", "results talk", "fire/spark").
+    Chorus: 7/10 (hook locks into the beat, "Oh-oh" lifts it; autotune and familiar phrasing hold it back).
+    Resembles: Gims, Dadju or Slimane (style).
+
+m2: Single voice: NO. Doubles in verse 1 (0:16-0:30), pre-choruses stacked (0:31-0:51, 1:30-1:51), choruses stacked with
+      thick "Oh-oh"/echoed "casser" (0:52-1:13, 1:52-2:13, 2:35-2:56), verse 2 backing + added "oh-oh" (1:15-1:30),
+      bridge stacked (2:23-2:35), outro chops and whispered echoes (2:57-3:18).
+    Falsetto / female-like: 0:43-0:51, 1:04-1:08, 1:43-1:51, 2:04-2:08, 2:23-2:35, 2:45-2:50, 2:57-3:06.
+    Words: "les mêmes faux-mêmes amis" (0:22-0:24); "j'ai effacé dou-doute" in all 3 choruses (0:55, 1:57, 2:39);
+      "apprise" ~ "a-rise" (1:14); "results stock" (1:20); added "oh-oh" (1:28); "J'ai tourné regard" drops "le"
+      (1:37); echo "casser, casser" (2:06, 2:47); "tu ne la verras plus" -> "la verras plus" (2:19-2:21).
+    French: natural accent but undermined by the glitches. English: accented, strained high bridge.
+    Chorus: 6/10 (decent hook, "dou-doute" stumble and crowded harmonies).
+    Resembles: Dadju, Kendji Girac or Gims (style).
+
+m3: Single voice: NO. Doubles in verse 1 (0:18-0:30), pre-choruses stacked (0:31-0:51, 1:34-1:52), choruses stacked with
+      "Oh-oh"/echoed "casser" (0:52-1:14, 1:53-2:16, 2:36-3:08), verse 2 backing (1:18-1:33), bridge stacked
+      (2:25-2:35), final-chorus ad-libs (2:46-2:51), faint outro echoes (3:15-3:17).
+    Falsetto / female-like: 0:43-0:51, 1:04-1:08, 1:43-1:52, 2:04-2:09, 2:25-2:35, 2:55-3:02.
+    Words: "du tout" ~ "du tout-pou" (0:11); "faux-mêmes amis" (0:23); "dou-doute" in every chorus (0:55, 1:57, 2:41);
+      "apprise" ~ "a-rrise" (1:17); "results stock" (1:23); "J'ai tourné regard" (1:38); echo "casser, casser"
+      (2:06, 2:57); "tu ne la verras plus" -> "n'la verras plus" (2:21-2:24); added "no mercy" ad-lib (2:46-2:51).
+    French: native-sounding tone, marred by the glitches. English: accented, strained bridge; outro clear.
+    Chorus: 6/10 (same core melody as m2, weakened by "dou-doute" and loose final chorus).
+    Resembles: Dadju, Gims or Kendji Girac (style).
+
+Gemini's ranking:
+  1. m1 - cleanest lyrics, no garbled words, tightest pocket, strongest chorus (still breaks the single-dry-baritone rule).
+  2. m3 - shares m2's lyric glitches plus "du tout" stumble, but less jarring outro.
+  3. m2 - repeated lyric errors and the most cluttered, over-processed layering and falsetto chops.
+Tip: m1_vocals.m4a is the stem to check first if the doubling must be judged or reduced.
