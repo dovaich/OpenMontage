@@ -1,0 +1,68 @@
+d1.mp3 210.0 flowmusic.app lyria-4 5
+d2.mp3 209.3 flowmusic.app lyria-4 5
+d3.mp3 210.6 flowmusic.app lyria-4 5
+d1_vocals.m4a 209.9 flowmusic.app stems-of-d1 1   (the 1 credit covers all 4 d1 stems)
+d1_bass.m4a   209.9 flowmusic.app stems-of-d1 0
+d1_drums.m4a  209.9 flowmusic.app stems-of-d1 0
+d1_other.m4a  209.9 flowmusic.app stems-of-d1 0
+d2_vocals.m4a 209.2 flowmusic.app stems-of-d2 1   (the 1 credit covers all 4 d2 stems)
+d2_bass.m4a   209.2 flowmusic.app stems-of-d2 0
+d2_drums.m4a  209.2 flowmusic.app stems-of-d2 0
+d2_other.m4a  209.2 flowmusic.app stems-of-d2 0
+d3_vocals.m4a 210.5 flowmusic.app stems-of-d3 1   (the 1 credit covers all 4 d3 stems)
+d3_bass.m4a   210.5 flowmusic.app stems-of-d3 0
+d3_drums.m4a  210.5 flowmusic.app stems-of-d3 0
+d3_other.m4a  210.5 flowmusic.app stems-of-d3 0
+
+Site: Google Flow Music (www.flowmusic.app), web UI, signed in with the user's Google account (existing PLUS plan).
+  Nothing bought, no trial, nothing published (visibility left at the default "Link only"). The "Grant access to your
+  Google One subscription" banner was ignored. No API. The Producer's own "Keep this Cairo electro-funk remix?" offer in the
+  main chat (an old auto-remix of the nafas song) was left untouched.
+Model: Flow Music has no model picker. "lyria-4" is assumed, as in the earlier batches.
+Credits: 10530 before, 10512 after = 18 in total (limit 50): 5 per song, 1 per stems zip (the stems charge was estimated from the earlier batches; only the total was read).
+Durations: from the Windows file properties (System.Media.Duration).
+
+How it was made: d1, d2, d3 each in its own NEW side chat, text only, no attachment. Pasted text = the brief's first line
+  "Make this song now, one version, with exactly these lyrics." + the prompt + the lyrics, exactly as in the brief.
+  Every request gave exactly ONE song (no A/B pair). Flow titles: d1 "Dove in the Shadows" (3:29, Dark Egyptian pop),
+  d2 "Dove in Shadows" (3:29, Dark Egyptian pop), d3 "Dove in the Shadows" (3:30, Dark Egyptian pop).
+  Side chats were auto-named "Egyptian Shaabi Pop" (d1), "Egyptian Shaabi-Electronic Pop" (d2), "Dark Egyptian Shaabi" (d3).
+Files: the original Flow Music MP3 downloads (128 kbps). Stems: Download -> "As stems" on each take = zip of 4 m4a files
+  (vocals, bass, drums, other), renamed to dN_<stem>.m4a, nothing converted.
+
+Gemini listening check (AI Studio chat, Gemini Hydrogen / gemini-4-hydrogen, Thinking High, Temporary chat; d1, d2, d3
+uploaded in that order and named by order in the prompt, together with the lyrics). This is Gemini's opinion; I (Claude)
+could not listen myself.
+
+d1: Low voice: NO, not all the way. Low-mid baritone in the verses (a little reverb, not fully dry). It goes above G3 and is
+      doubled/harmonized in the pre-chorus (0:44-0:56) and in every chorus (0:57-1:22, 2:04-2:28, 2:48-3:13). The bridge
+      (2:30-2:47) is stripped back as asked but has harmonies and ends on a high, falsetto-tinged held note on "النهاية" (2:45-2:47).
+    Wrong/unclear words: 1:27-1:33 garbled; "مستحيل" repeated and something like "...تروح لوحدك..." overlaps "no the pain"
+      instead of "But I turned all the pain". At 2:29 "mine" overlaps with "No more hiding".
+    Non-Cairene: none, Cairene throughout.
+    Missing/repeated lines: extra "مستحيل" at 1:27; the lines break down/overlap at 1:29-1:32.
+    Chorus memorability: 6/10.
+    Resembles: Mohamed Hamaki or Tamer Hosny in the Arabic verses, Imagine Dragons / OneRepublic-style English hooks.
+d2: Low voice: NO. Low-mid baritone in the verses (a little reverb). Goes above G3 with doubling/harmonies in the pre-choruses
+      (0:43-0:56, 1:55-2:09) and choruses (0:57-1:26, 2:09-2:37, 2:49-3:17). High falsetto/female-like backing ad-libs in
+      the final chorus (3:00-3:08).
+    Wrong/unclear words: 1:36 stutter, "But I turned, I turned all the pain".
+    Non-Cairene: none.
+    Missing/repeated lines: "I turned" repeated at 1:36. The bridge (2:37-2:48) keeps the full beat (not piano + voice only).
+    Chorus memorability: 7/10.
+    Resembles: Mohamed Hamaki / Amr Diab in the Arabic phrasing, with anthemic EDM-pop (OneRepublic / Avicii style).
+d3: Low voice: NO. Same as d2: low-mid in the verses, above G3 with doubling/harmonies in pre-choruses and choruses,
+      high falsetto/female-like backing ad-libs in the final chorus (3:00-3:08).
+    Wrong/unclear words: 2:40 "الضل ده" a bit rushed/slurred.
+    Non-Cairene: none.
+    Missing/repeated lines: MISSING "عشان أطلع من هنا، وألمع في الـ dark" in pre-chorus 2 (jumps from "spark" at 2:04 straight
+      into the chorus). The bridge (2:38-2:48) keeps the beat.
+    Chorus memorability: 7/10.
+    Resembles: same as d2 (Hamaki-style Arabic pop with OneRepublic-style anthemic pop-EDM).
+
+Gemini's ranking: 1. d2 (cleanest, all lines there; only the 1:36 stutter, and the bridge keeps the beat)
+                  2. d1 (the only one with the stripped-back piano bridge, but a messy lyric glitch in verse 2)
+                  3. d3 (drops a full line in pre-chorus 2, bridge keeps the beat)
+Main problem in ALL 3 takes: the chorus goes above G3 with doubled/harmonized lead vocals. The "low, single dry voice" request
+was not followed in the choruses, and d2/d3 have high female-like ad-libs at 3:00-3:08. The d*_vocals.m4a stems may help
+to check or fix this.
