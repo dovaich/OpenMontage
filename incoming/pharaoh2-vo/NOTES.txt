@@ -1,0 +1,4 @@
+﻿Notes (local recorder, 2027-01-01 23:06):
+- Model Gemini 3.8 Flash TTS, voice Charon, one single-speaker block, text exactly as in the brief, style prompt from the brief (Egyptian Arabic, Cairo dialect).
+- Checked offline (no upload/transcription in the browser): 11.12 s, leading silence 0.08 s, 5 pauses for 4 tags
+  (0.88, 1.14, 1.44 = long pause, 1.00, plus a short 0.60 s before the final words). In range, so first try kept.
