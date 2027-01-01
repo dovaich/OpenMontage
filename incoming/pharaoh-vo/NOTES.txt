@@ -1,0 +1,4 @@
+﻿Notes (local recorder, 2027-01-01 16:38):
+- Model Gemini 3.8 Flash TTS, one single-speaker block per take, text exactly as in the brief, style prompt from the brief (Egyptian Arabic, Cairo dialect).
+- Checked each WAV offline for length, leading silence and pause gaps (no upload/transcription in the browser).
+- n1 31.1 s (14 pauses for 11 tags), n2 35.3 s (17 pauses for 13 tags), g1 6.5 s (4 pauses for 3 tags). All in range, leading silence 0.00 s, so all first tries kept.
