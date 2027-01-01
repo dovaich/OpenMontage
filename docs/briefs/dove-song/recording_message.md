@@ -7,6 +7,13 @@ Credits: note before and after. Stop if the batch would cost more than 50 credit
 - If a request returns an A/B pair, save both (d1a, d1b, ...).
 - Do not name or imitate any real singer or song.
 
+## Restarted run (read first)
+An earlier run of this task started at 04:15 on 2027-01-01 and may have hung: Chrome was still showing the previous task's page.
+- Open Flow Music in a NEW tab. Leave the other open tabs as they are, and do not continue the previous task.
+- First look in the Flow Music library for songs this task already made ("Dove in the Shadows", made on 2027-01-01). Use them as d1, d2, d3 and only make the missing ones, so no credits are spent twice. The 50-credit limit covers both runs together.
+- Commit and push after EACH finished take (keep the status `record` until all are in), so nothing is lost if the laptop stops.
+- If Chrome or the Claude extension does not answer after a few tries, write `incoming/dove-song/BLOCKED.txt` with the exact message, push it and stop.
+
 ## Prompt (paste after the first line)
 LEAD VOCAL IS THE MOST IMPORTANT THING: one man only, warm LOW baritone, close to the microphone, sincere, a little rough, real breaths. He sings LOW: verses between about A2 and D3, chorus never higher than about G3. The chorus gets its energy from the drums, the bass and the crowd, NOT from high notes. One single dry lead voice, loud and in front, very little reverb, no harmonies or doubling on the lead, no female voice, no falsetto.
 Language: the lyrics switch between Egyptian Arabic (Cairo dialect, never Modern Standard, not Gulf, not Levantine) and English. Sing both clearly with natural pronunciation, words exactly as written.
