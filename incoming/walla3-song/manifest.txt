@@ -1,0 +1,69 @@
+w1.mp3 164.9 flowmusic.app lyria-4 5
+w2.mp3 165.4 flowmusic.app lyria-4 5
+w3.mp3 165.3 flowmusic.app lyria-4 5
+w1_vocals.m4a 164.8 flowmusic.app stems-of-w1 1   (the 1 credit covers all 4 w1 stems)
+w1_bass.m4a   164.8 flowmusic.app stems-of-w1 0
+w1_drums.m4a  164.8 flowmusic.app stems-of-w1 0
+w1_other.m4a  164.8 flowmusic.app stems-of-w1 0
+w2_vocals.m4a 165.4 flowmusic.app stems-of-w2 1   (the 1 credit covers all 4 w2 stems; see the note on the extra 2 credits)
+w2_bass.m4a   165.4 flowmusic.app stems-of-w2 0
+w2_drums.m4a  165.4 flowmusic.app stems-of-w2 0
+w2_other.m4a  165.4 flowmusic.app stems-of-w2 0
+w3_vocals.m4a 165.2 flowmusic.app stems-of-w3 1   (the 1 credit covers all 4 w3 stems)
+w3_bass.m4a   165.2 flowmusic.app stems-of-w3 0
+w3_drums.m4a  165.2 flowmusic.app stems-of-w3 0
+w3_other.m4a  165.2 flowmusic.app stems-of-w3 0
+
+Site: Google Flow Music (www.flowmusic.app), web UI, the user's Google account (existing PLUS plan).
+  Nothing bought, no trial, nothing published (visibility left at the default "Link only"). The "Grant access to your
+  Google One subscription" banner was ignored. No API.
+Model: Flow Music has no model picker. "lyria-4" is assumed, as in earlier batches.
+Credits: 10478 before, 10458 after = 20 in total (limit 50). Expected 18 (3 x 5 + 3 x 1). The per-item split above is
+  estimated; only the total was read. The extra 2 probably come from w2's stems: Chrome silently blocked further downloads
+  in the first tab, so "As stems" for w2 was clicked several times, then "Split stems" was used (the Producer split
+  them in chat). The zip was finally downloaded from a fresh tab.
+Durations: from the Windows file properties (System.Media.Duration).
+
+How it was made: w1, w2, w3 each in its own NEW side chat, in a NEW tab, text only, no attachment. Pasted text = the
+  brief's first line "Make this song now, one version, with exactly these lyrics." + the prompt + the lyrics, exactly as
+  in the brief. Every request gave exactly ONE song (no A/B pair). Flow titles: w1 "Wal'aha" (2:44, Energetic Egyptian
+  mahraganat), w2 "El Leila Leitna" (2:45, Energetic Egyptian mahraganat), w3 "ولّعها" (2:45, Lively Egyptian mahraganat).
+  All 3 side chats were auto-named "Cairo Street Mahraganat". The chat-to-take mapping was checked in each chat.
+Files: the original Flow Music MP3 downloads (128 kbps). Stems: w1 and w3 via Download -> "As stems"; w2 via "Split stems"
+  -> "Download all stems" (zip named "..._tracks.zip", the same 4 m4a files). Renamed to wN_<stem>.m4a, nothing converted.
+
+Gemini listening check (AI Studio chat, Gemini Hydrogen / gemini-4-hydrogen, Thinking High, Temporary chat; w1, w2, w3
+uploaded one by one in that order (token counts 4980 / 4998 / 4995 match the durations) and named by order in the prompt,
+together with the lyrics). This is Gemini's opinion; I (Claude) could not listen myself.
+
+w1: Energy 5/10. Melody 4/10: verse 1 (0:14-0:28) is mostly a flat, repetitive chant; it only opens up in the build and chorus.
+    Single lead: NO. Heavy autotune and doubling/harmonies in the builds (0:32-0:41, 1:27-1:37), choruses (0:42-0:55,
+      1:38-1:51, 2:06-2:25) and break (1:52-2:04). No female voice.
+    Words: "واللي" slurred/missing in "واللي راهن إني أقع" (0:25); group "(ولّعها!)" missing in the choruses (0:42, 1:38, 2:06);
+      "وقعنا" sung as "وجعنا" and "(لأ!)" missing (0:46, 1:42, 2:13); "نطّ نطّ" sounds like "نطّنا" (0:49, 1:45, 2:16);
+      "مرفوعة"/"مسموعة" sung as "مرفوع"/"مسموع" (1:19, 1:23); final outro "ولّعها! (ولّعها!)" missing (2:26-2:47).
+      (Gemini also flagged "علّي الصوت" at 0:07 as added, but that line IS in the lyrics, so it is not an error.)
+    Not Cairene: "لأ" sounds like "لؤ" (0:19); "وجعنا" with a hard g (0:46, 1:42, 2:13).
+    Resembles: no known song (generic modern mahraganat / pop-shaabi).
+
+w2: Energy 6/10. Melody 6/10: properly sung, active and bouncy, but weighed down by heavy reverb and layering.
+    Single lead: NO. Heavily doubled/chorused most of the track: intro shouts (0:05-0:08), verse line endings (0:14, 0:20),
+      builds (0:30-0:38, 1:29-1:37), choruses (0:38-1:00, 1:37-2:01, 2:10-2:26), break (2:01-2:10). No female voice.
+    Words: repeated "وضحكت على اللي فات" (0:22-0:24); repeated "خسر كل الرهانات" (0:26-0:28); repeated "والكلمة اللي بقولها"
+      (1:24-1:26); "واحد اتنين" three times (1:29-1:31). Keeps "(لأ!)" and the outro.
+    Not Cairene: "لأ" sounds like "لو" (0:17); "وقعنا" slightly formal/stiff (0:46, 1:45, 2:14).
+    Resembles: no known song.
+
+w3: Energy 7/10. Melody 7/10: the most bouncy, catchy and really sung melody, from verse 1 on.
+    Single lead: NO, but closest in the verses (0:15-0:30, 1:13-1:28 single). Doubled/harmonised in the builds (0:34-0:42,
+      1:32-1:39), choruses (0:42-0:56, 1:39-1:54, 2:10-2:24) and break (1:54-2:09). No female voice.
+    Words: "وقعنا" sung as "وجعنا" and "(لأ!)" missing in all choruses (0:46, 1:44, 2:14); "نطّ نطّ" sounds like "نطّنا"
+      (0:50, 1:47, 2:17); clipped endings, "مرفوع"/"مسموع" (1:21, 1:25).
+    Not Cairene: "لأ" sounds like "لو" (0:20); "وجعنا" with a hard g (0:46, 1:44, 2:14).
+    Resembles: no known song.
+
+Gemini's ranking:
+  1. w3 - highest energy, catchiest sung melody, cleanest (single) verse lead; but no "(لأ!)" shout and "وجعنا".
+  2. w2 - most complete lyrics/shouts (keeps "(لأ!)" and the outro), solid melody; too much vocal layering and repeated lines.
+  3. w1 - flat verse-1 chant, heavy autotune, wrong word endings, missing outro.
+Tip: none of the takes keeps a single dry lead in the choruses; w3_vocals.m4a is the stem to check first.
