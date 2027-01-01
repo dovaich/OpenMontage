@@ -1,0 +1,84 @@
+y1.mp3 180.3 flowmusic.app lyria-4 5
+y2.mp3 180.4 flowmusic.app lyria-4 5
+y3.mp3 180.4 flowmusic.app lyria-4 5
+y1_vocals.m4a 180.2 flowmusic.app stems-of-y1 1   (the 1 credit covers all 4 y1 stems)
+y1_bass.m4a   180.2 flowmusic.app stems-of-y1 0
+y1_drums.m4a  180.2 flowmusic.app stems-of-y1 0
+y1_other.m4a  180.2 flowmusic.app stems-of-y1 0
+y2_vocals.m4a 180.3 flowmusic.app stems-of-y2 1   (the 1 credit covers all 4 y2 stems)
+y2_bass.m4a   180.3 flowmusic.app stems-of-y2 0
+y2_drums.m4a  180.3 flowmusic.app stems-of-y2 0
+y2_other.m4a  180.3 flowmusic.app stems-of-y2 0
+y3_vocals.m4a 180.4 flowmusic.app stems-of-y3 1   (the 1 credit covers all 4 y3 stems)
+y3_bass.m4a   180.4 flowmusic.app stems-of-y3 0
+y3_drums.m4a  180.4 flowmusic.app stems-of-y3 0
+y3_other.m4a  180.4 flowmusic.app stems-of-y3 0
+
+Site: Google Flow Music (www.flowmusic.app), web UI, the user's Google account (existing PLUS plan).
+  Nothing bought, no trial, nothing published (visibility left at the default "Link only"). The "Grant access to your
+  Google One subscription" banner was ignored. No API. The old "Keep this Cairo electro-funk remix?" offer in the main
+  chat was left untouched.
+Model: Flow Music has no model picker. "lyria-4" is assumed, as in the earlier batches.
+Credits: 10495 before, 10478 after = 17 in total (limit 50). Expected 18 (3 x 5 + 3 x 1 for the stems); the per-item
+  split above is estimated from the earlier batches, only the total was read (the last stems charge may show up later).
+Durations: from the Windows file properties (System.Media.Duration).
+
+How it was made: y1, y2, y3 each in its own NEW side chat, in a NEW tab, text only, no attachment. Pasted text = the
+  brief's first line "Make this song now, one version, with exactly these lyrics." + the prompt + the lyrics, exactly as
+  in the brief. Every request gave exactly ONE song (no A/B pair). Flow titles: y1 "Ya Delli" (3:00, Dark Egyptian rock),
+  y2 "Ya Delli" (3:00, Gritty Egyptian rock), y3 "Ya Dilli" (3:00, Dark alternative rock).
+  Side chats auto-named "Cairo Baritone Alt-Rock" (y1), "Dark Egyptian Alt-Rock" (y2), "Dark Egyptian Alt-Rock" (y3).
+  Note: all three came out at ~3:00 exactly (the brief asked for "about 3 minutes").
+Files: the original Flow Music MP3 downloads (128 kbps). Stems: Download -> "As stems" on each take = zip of 4 m4a files
+  (vocals, bass, drums, other), renamed to yN_<stem>.m4a, nothing converted.
+  Tip for later runs: Chrome only let one download through per page load on flowmusic.app; reloading the chat page
+  before each download fixed it.
+
+Gemini listening check (AI Studio chat, Gemini Hydrogen / gemini-4-hydrogen, Thinking High, Temporary chat; y1, y2, y3
+uploaded in that order (token counts 5445 / 5447 / 5449 match the ~180 s durations) and named by order in the prompt,
+together with the brief's vocal rules and the lyrics). This is Gemini's opinion; I (Claude) could not listen myself.
+
+Overall: NONE of the 3 takes fully meets the vocal brief. All keep the intro, most of the verses and the outro as one
+  low, dry, half-spoken baritone, but every take jumps well above F3 (C4-E4) in the choruses and bridge, with doubling /
+  stacked harmonies and a reverb wash on the chorus lead, plus melisma on "الغريب" in the final chorus.
+
+y1: Single voice: NO. Single low dry voice only in intro (0:00-0:09), start of verse 1 (0:09-0:17), start of bridge
+      (1:46-1:53), outro (2:51-2:59). Doubling under verse 1 (0:18-0:26, 0:34-0:36), chorus 1 high + stacked + reverb
+      + pitch-correction sheen (0:37-0:54), doubling in verse 2 (1:05-1:12, 1:17-1:27), chorus 2 (1:28-1:45), bridge
+      high + harmonies (1:54-2:03), final choruses stacked choir-like + reverb (2:14-2:50), melisma "الغريب" 2:47-2:50.
+    Words: stutter "والبـ... والباب" (0:27); added backing "آنا نا نا" (1:54-1:55); "بكرة النور" ~ "بكرة تِنور" (2:00).
+    Not Cairene: "بلقاك" with q/g instead of hamza (0:15); "واقف" MSA-leaning qaf (0:24).
+    Chorus: 6/10 (pleasant lift, call-and-response works, but glossy pop delivery feels generic vs the gritty verses).
+    Resembles: Amir Eid / Cairokee in the verses; Mohamed Hamaki / Wael Jassar commercial pop in the chorus (style).
+
+y2: Single voice: NO. Single low voice in intro (0:00-0:09), verse 1 (0:09-0:33), most of verse 2 (0:55-1:22), start
+      of bridge (1:46-1:50), outro (2:51-2:59). Doubling/reverb tail on "يبعد عني" (0:34-0:36), chorus 1 high + stacked
+      + reverb (0:37-0:54), harmony behind "أنا ماشي / ألاقي رجلي في غيابي" (1:23-1:27), chorus 2 (1:28-1:45), bridge
+      high + harmonized (1:51-2:04), final choruses stacked + reverb (2:14-2:50), melisma "الغريب" 2:48-2:50; group
+      "الأول" sung melodically instead of shouted (2:44-2:46).
+    Words: group shout after "مين فينا الأول" slurred, like "جاي الأول" (0:48, 1:39); "والقفص" swallowed ~ "والأص" (0:56);
+      "جوه جيبه" -> "جو جيبه" (1:06); "وبيسأل" muffled (1:10).
+    Not Cairene: "بلقاك" q/g (0:15); "واقف" q/g (0:24); "أقول" and "ألاقي" lean to qaf (1:21, 1:24).
+    Chorus: 7.5/10 (most anthemic and driving of the three; guitars and vocal phrasing lock together).
+    Resembles: Amir Eid / Cairokee in the verses; Cairokee meets Massar Egbari / Mohamed Mounir-style stadium anthem in
+      the choruses (style).
+
+y3: Single voice: NO. Single dry low voice in intro (0:00-0:09), verse 1 (0:09-0:26), almost all of verse 2
+      (0:46-1:16), start of bridge (1:39-1:43), outro (2:52-2:59). Chorus 1 high + doubled + reverb (0:27-0:45) with
+      melisma on "الغريب" (0:43-0:45), slight doubling and upward inflection "في غيابي" (1:17-1:20), chorus 2 (1:21-1:38),
+      bridge high + harmonized with melisma on "عني" (1:44-1:57), final choruses stacked + reverb (2:16-2:51), melisma
+      "الغريب" (2:48-2:51).
+    Words: verse 1 lines "البير مليان مية مالحة / والعطشان واقف يغني" rushed, "مية مالحة" hard to catch (0:16-0:21);
+      group repeats "طوّل! طوّل!" twice (0:28-0:30, 1:22-1:24) and 3-4 times (2:17-2:20, 2:34-2:37); group drops "الـ"
+      and repeats "أول! أول!" (0:38-0:40, 1:31-1:33, 2:27-2:29, 2:44-2:46); "بكرة النور" ~ "بكرة تِنور" (1:53-1:54).
+    Not Cairene: none glaring; the most Cairene take ("بلقاك" bal'aak 0:14, "واقف" wa'ef 0:19, "والقفص" el-afas 0:47).
+    Chorus: 7/10 (rhythmic bounce and repeated chants are sticky, but the extra repetitions crowd it).
+    Resembles: Amir Eid (Cairokee) / Hany Adel (Wust El-Balad) in the verses; Massar Egbari / Sharmoofers-style indie-rock
+      chorus (style).
+
+Gemini's ranking:
+  1. y3 - best Cairene pronunciation and the driest, most grounded baritone verses (rushed verse 1, repeated shouts).
+  2. y2 - strongest verse 1 pacing and most anthemic chorus, but qaf slips, slurred verse 2 and heavy chorus stacking.
+  3. y1 - verse 1 stutter ("والبـ... والباب"), early doubling in the verses, unscripted "na na na" in the bridge, glossy
+     pop chorus.
+Tip: the yN_vocals.m4a stems are where the doubling/high chorus lines can be checked or cut.
