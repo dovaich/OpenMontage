@@ -1,0 +1,17 @@
+﻿# top-floor-s1-img - Gemini web app (gemini.google.com), one chat, 2027-01-02. Aspect ratio picker set to 9:16; all files are full-size JPEG downloads. Gemini corner mark may be present. No refusals.
+ref_layla.jpg 1512x2688 Layla reference: emerald satin gown, black wool coat, black clutch, warm-grey studio
+ref_adam.jpg 1512x2688 Adam reference: charcoal three-piece suit, burgundy tie, greying temples (first try came out 3:4; regenerated in 9:16)
+ref_nadine.jpg 1512x2688 Nadine reference: black chin-length bob, ivory trouser suit over black high-neck top
+f01_strangers.jpg 1512x2688 Two-shot frontal, opposite sides of bronze/wood elevator, warm tungsten light
+f02_panel.jpg 1512x2688 Insert of bronze button panel; floor indicator shows digits "08" (no other text)
+f03_adam_afraid.jpg 1512x2688 Adam MCU, calm unreadable face, red emergency light
+f04_layla_dark.jpg 1512x2688 Layla MCU near wall, chin raised, red emergency light
+f05_adam_ots.jpg 1512x2688 OTS past Layla (hair/shoulder) onto Adam
+f06_layla_ots.jpg 1512x2688 OTS past Adam onto Layla
+f07_one_step.jpg 1512x2688 Profile two-shot, Adam left, Layla right, gap between them
+f08_clutch.jpg 1512x2688 Insert: hand with emerald cuff holding black clutch
+f09_layla_bluff.jpg 1512x2688 Layla close-up, red light on cheek
+f10_problem.jpg 1512x2688 Tight two-shot face to face (three-quarter profile rather than pure profile)
+f11_nadine.jpg 1512x2688 From back of elevator: Adam left, Layla right, doors open on bright corridor, Nadine waiting
+f12_salma.jpg 1512x2688 Layla close in corridor, Adam soft in elevator doorway behind
+NOTE: f01 was sent with a 'same Layla and Adam as the reference images above' prefix. With that prefix, f03 errored 8 times in a row, so f02-f12 use the brief's exact prompts in the same chat, after the 3 refs (faces/wardrobe stayed consistent). Gemini's transient 'error / hard time' replies were retried with Try again.
