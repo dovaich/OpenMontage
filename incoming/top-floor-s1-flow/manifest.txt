@@ -1,0 +1,17 @@
+f01_strangers.mp4 8 Start f01_strangers; two-shot, mirror glance, light flickers out; no dialogue. Cut to 4 s. 720x1280, with audio
+f02_panel.mp4 8 Start f02_panel; button panel lights fade, red emergency glow; no dialogue. Cut to 3 s. 720x1280, with audio
+f03_adam_afraid.mp4 8 Start f03_adam_afraid; Adam MCU, line "خايفة؟". Cut to 3 s. 720x1280, with audio
+f04_layla_dark.mp4 8 Start f04_layla_dark; Layla MCU, line "من الضلمة؟ لأ.". Cut to 3 s. 720x1280, with audio
+f05_adam_ots.mp4 8 Start f05_adam_ots; OTS onto Adam, line "ما سألتش عن الضلمة.". Cut to 4 s. 720x1280, with audio
+f06_layla_ots.mp4 8 Start f06_layla_ots; OTS onto Layla, line "إنت بتعمل كده مع كل النزلا؟". Cut to 4 s. 720x1280, with audio
+f07_one_step.mp4 8 Start f07_one_step; profile two-shot, half step closer, line "النزلا بيقولولي أساميهم الحقيقية.". Cut to 5 s. 720x1280, with audio
+f08_clutch.mp4 8 Start f08_clutch; hand tightens on clutch; no dialogue. Cut to 3 s. 720x1280, with audio
+f09_layla_bluff.mp4 8 Start f09_layla_bluff; Layla CU, line "ولو قلتلك إني ماعنديش اسم تاني؟". Cut to 4 s. 720x1280, with audio
+f10_problem.mp4 8 Start f10_problem; tight profile two-shot, hair strand, line "هصدقك. ودي المشكلة.". Cut to 5 s. 720x1280, with audio
+f11_nadine.mp4 8 Start f11_nadine; doors open on Nadine, line "قطعت عليكم حاجة؟". Cut to 4 s. 720x1280, with audio
+f12_salma.mp4 8 Start f12_salma; corridor, Layla foreground, Adam behind, line "تصبحي على خير... يا سلمى.". Cut to 5 s. 720x1280, with audio
+# Google Flow project "top-floor-s1-flow", Frames to Video with Omni 1.2 Flash, 9:16, 8 s, x1, downloaded at 720p (original size).
+# All 12 prompts accepted on the first try (no refusals, no regenerations). Cost: 24 credits per clip (288 total).
+# Flow credits left after the batch: 762 (resets Jan 14).
+# Quality: filmstrips of f05, f07, f10, f11, f12 checked in Flow's editor; faces/wardrobe stable, no visible breaks. Lip-sync to the Arabic lines is not checked (the builder lip-syncs anyway).
+# Durations are Flow's reported 8 s (f10 measured 8.04 s in the player); ffmpeg is not installed on the laptop.
